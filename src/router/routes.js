@@ -1,19 +1,12 @@
-const routes = [
-  {
-    path: '/',
-    component: () => import('@/layouts/MainLayout.vue'),
-    children: [
-      { path: '', component: () => import('@/pages/IndexPage.vue') },
-      { path: 'second', component: () => import('@/pages/SecondPage.vue') },
-    ],
-  },
+import launcherRoutes from './modules/launcher.js'
+import masterRoutes from './modules/master.js'
 
-  // Always leave this as last one,
-  // but you can also remove it
+const globalRoutes = [
   {
     path: '/:catchAll(.*)*',
-    component: () => import('@/pages/ErrorNotFound.vue'),
+    meta: { requiresAuth: true },
+    component: () => import('@/pages/global/notfound/IndexPage.vue'),
   },
 ]
 
-export default routes
+export default [...launcherRoutes, ...masterRoutes, ...globalRoutes]
