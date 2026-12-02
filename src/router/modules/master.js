@@ -34,6 +34,21 @@ const masterRoutes = [
         name: 'master-pendidikan',
         component: () => import('@/pages/master/pendidikan/IndexPage.vue'),
       },
+      {
+        path: 'poli',
+        name: 'master-poli',
+        component: () => import('@/pages/master/poli/IndexPage.vue'),
+      },
+      {
+        path: 'sistem-bayar',
+        name: 'master-sistem-bayar',
+        component: () => import('@/pages/master/sistembayar/IndexPage.vue'),
+      },
+      {
+        path: 'daerah',
+        name: 'master-daerah',
+        component: () => import('@/pages/master/daerah/IndexPage.vue'),
+      },
     ],
   },
 ]

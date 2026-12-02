@@ -60,7 +60,7 @@
     <q-drawer
       v-model="drawerOpen"
       show-if-above
-      :mini="isCollapsed"
+      :mini="isCollapsed && !$q.screen.lt.md"
       :width="278"
       :mini-width="74"
       :breakpoint="1023"
@@ -79,42 +79,40 @@
 
         <div class="module-drawer__scroll">
           <q-list class="module-navigation">
-            <template v-for="menu in menuStore.menus" :key="menu.kode">
-              <q-expansion-item
-                v-if="menu.submenus?.length"
-                :model-value="isExpanded(menu)"
-                :header-class="isMenuActive(menu) ? 'menu-parent--active' : ''"
-                expand-icon-class="module-navigation__expand-icon"
-                @update:model-value="setExpanded(menu.kode, $event)"
-              >
-                <template #header>
-                  <q-item-section avatar><q-icon :name="menu.icon" /></q-item-section>
-                  <q-item-section>{{ menu.nama }}</q-item-section>
-                </template>
-                <q-item
-                  v-for="sub in menu.submenus"
-                  :key="sub.kode"
-                  clickable
-                  :active="isSubActive(sub)"
-                  active-class="submenu--active"
-                  class="module-submenu"
-                  @click="openSubmenu(sub)"
-                >
-                  <q-item-section avatar><q-icon name="circle" size="7px" /></q-item-section>
-                  <q-item-section>{{ sub.nama }}</q-item-section>
-                </q-item>
-              </q-expansion-item>
+            <div v-if="menuStore.isLoading && !activeMenu" class="module-navigation__loading">
+              <q-spinner color="white" size="22px" />
+            </div>
+
+            <template v-else-if="activeMenu">
+              <q-item-label header class="module-navigation__section">
+                {{ activeMenu.nama }}
+              </q-item-label>
+
               <q-item
-                v-else
+                v-for="sub in activeSubmenus"
+                :key="sub.kode"
                 clickable
-                :active="isMenuActive(menu)"
-                active-class="menu-parent--active"
+                :active="isSubActive(sub)"
+                active-class="submenu--active"
                 class="module-navigation__item"
-                @click="openMenu(menu)"
+                @click="openSubmenu(sub)"
               >
-                <q-item-section avatar><q-icon :name="menu.icon" /></q-item-section>
-                <q-item-section>{{ menu.nama }}</q-item-section>
+                <q-item-section avatar>
+                  <q-icon :name="sub.icon || 'circle'" />
+                </q-item-section>
+                <q-item-section>{{ sub.nama }}</q-item-section>
+                <q-tooltip
+                  v-if="isCollapsed && !$q.screen.lt.md"
+                  anchor="center right"
+                  self="center left"
+                >
+                  {{ sub.nama }}
+                </q-tooltip>
               </q-item>
+
+              <div v-if="activeSubmenus.length === 0" class="module-navigation__empty">
+                Belum ada submenu aktif.
+              </div>
             </template>
           </q-list>
         </div>
@@ -142,7 +140,7 @@ import { useQuasar } from 'quasar'
 import { useRoute, useRouter } from 'vue-router'
 import unikLogo from '@/assets/images/logo_unik_512px.png'
 import { useAuthStore } from '@/stores/global/auth'
-import { useMenuStore } from '@/stores/global/menu'
+import { matchesRoutePath, normalizeRoutePath, useMenuStore } from '@/stores/global/menu'
 
 const $q = useQuasar()
 const route = useRoute()
@@ -151,26 +149,37 @@ const authStore = useAuthStore()
 const menuStore = useMenuStore()
 const drawerOpen = ref(true)
 const isCollapsed = ref(false)
-const expandedCodes = ref([])
 
 const userInitial = computed(() => (authStore.user?.name ?? 'U').charAt(0).toUpperCase())
+const activeMenu = computed(() => menuStore.findMenuByRoute(route))
+const activeSubmenus = computed(() => activeMenu.value?.submenus ?? [])
 
-function isMenuActive(menu) {
-  return route.params.kode === menu.kode || menu.submenus?.some((sub) => isSubActive(sub))
-}
+const activeSubmenuKode = computed(() => {
+  const currentPath = normalizeRoutePath(route.path)
+  if (!currentPath) return null
+
+  let bestMatch = null
+
+  for (const sub of activeSubmenus.value) {
+    if (!sub.route) continue
+
+    const subRoute = normalizeRoutePath(sub.route)
+    if (currentPath === subRoute) {
+      return sub.kode
+    }
+
+    if (matchesRoutePath(currentPath, subRoute)) {
+      if (!bestMatch || subRoute.length > bestMatch.length) {
+        bestMatch = { kode: sub.kode, length: subRoute.length }
+      }
+    }
+  }
+
+  return bestMatch?.kode ?? null
+})
 
 function isSubActive(submenu) {
-  return Boolean(submenu.route && route.path === submenu.route)
-}
-
-function isExpanded(menu) {
-  return isMenuActive(menu) || expandedCodes.value.includes(menu.kode)
-}
-
-function setExpanded(menuCode, isExpandedValue) {
-  expandedCodes.value = isExpandedValue
-    ? [...new Set([...expandedCodes.value, menuCode])]
-    : expandedCodes.value.filter((code) => code !== menuCode)
+  return Boolean(submenu?.kode && activeSubmenuKode.value === submenu.kode)
 }
 
 function closeMobileDrawer() {
@@ -179,13 +188,6 @@ function closeMobileDrawer() {
 
 function notifyUnavailable() {
   $q.notify({ message: 'Modul dalam pengembangan', color: 'info', position: 'top' })
-}
-
-function openMenu(menu) {
-  if (menu.submenus?.length) router.push({ name: 'module-menu', params: { kode: menu.kode } })
-  else notifyUnavailable()
-
-  closeMobileDrawer()
 }
 
 function openSubmenu(submenu) {
@@ -332,8 +334,29 @@ onMounted(() => {
   padding: 14px 9px 12px;
 }
 
-.module-drawer :deep(.q-item),
-.module-drawer :deep(.q-expansion-item__container > .q-item) {
+.module-navigation__section {
+  padding: 6px 13px 10px;
+  color: #9eb9d7;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.module-navigation__loading {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.module-navigation__empty {
+  padding: 8px 13px;
+  color: #9eb9d7;
+  font-size: 0.84rem;
+}
+
+.module-drawer :deep(.q-item) {
   min-height: 48px;
   margin: 2px 0;
   padding: 0 13px;
@@ -350,31 +373,11 @@ onMounted(() => {
 .module-drawer :deep(.q-item:hover) {
   background: rgba(255, 255, 255, 0.075);
 }
-.module-drawer :deep(.menu-parent--active) {
+.module-drawer :deep(.submenu--active) {
   background: #195eaa;
   color: #fff;
-  box-shadow: 0 7px 16px rgba(6, 27, 50, 0.2);
-}
-.module-drawer :deep(.module-navigation__expand-icon) {
-  color: #fff;
-}
-
-.module-drawer :deep(.module-submenu) {
-  min-height: 39px;
-  margin: 2px 0 2px 10px;
-  padding-left: 19px;
-  color: #dbe8f7;
-  font-size: 0.86rem;
-  font-weight: 500;
-}
-
-.module-drawer :deep(.module-submenu .q-item__section--avatar) {
-  min-width: 27px;
-}
-.module-drawer :deep(.submenu--active) {
-  background: #2b78c8;
-  color: #fff;
   font-weight: 700;
+  box-shadow: 0 7px 16px rgba(6, 27, 50, 0.2);
 }
 
 .module-drawer__home {
@@ -435,14 +438,23 @@ onMounted(() => {
   background: #102a43;
 }
 
-.module-drawer__content .q-item,
-.module-drawer__content .q-expansion-item__container > .q-item {
+.module-drawer__content .module-navigation__section {
+  padding: 6px 13px 10px;
+  color: #9eb9d7 !important;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.module-drawer__content .q-item {
   min-height: 48px;
   margin: 2px 0;
   padding: 0 13px;
   border-radius: 9px;
   color: #f3f8ff !important;
-  font-size: 0.96rem;
+  font-size: 0.94rem;
   font-weight: 600;
 }
 
@@ -450,36 +462,17 @@ onMounted(() => {
   min-width: 40px;
 }
 .module-drawer__content .q-item__section,
-.module-drawer__content .q-item .q-icon,
-.module-drawer__content .q-expansion-item__toggle-icon {
+.module-drawer__content .q-item .q-icon {
   color: #f3f8ff !important;
 }
 .module-drawer__content .q-item:hover {
   background: rgba(255, 255, 255, 0.075);
 }
-.module-drawer__content .menu-parent--active {
+.module-drawer__content .submenu--active {
   background: #195eaa !important;
   color: #fff !important;
-  box-shadow: 0 7px 16px rgba(6, 27, 50, 0.2);
-}
-.module-drawer__content .module-navigation__expand-icon {
-  color: #fff;
-}
-.module-drawer__content .module-submenu {
-  min-height: 39px;
-  margin: 2px 0 2px 10px;
-  padding-left: 19px;
-  color: #dbe8f7;
-  font-size: 0.86rem;
-  font-weight: 500;
-}
-.module-drawer__content .module-submenu .q-item__section--avatar {
-  min-width: 27px;
-}
-.module-drawer__content .submenu--active {
-  background: #2b78c8 !important;
-  color: #fff !important;
   font-weight: 700;
+  box-shadow: 0 7px 16px rgba(6, 27, 50, 0.2);
 }
 
 .q-drawer--mini .module-drawer__brand {
@@ -488,11 +481,21 @@ onMounted(() => {
 }
 
 .q-drawer--mini .module-drawer__brand-copy,
+.q-drawer--mini .module-navigation__section,
+.q-drawer--mini .module-navigation__empty,
 .q-drawer--mini .q-item__section:not(.q-item__section--avatar),
-.q-drawer--mini .q-expansion-item__toggle-icon,
-.q-drawer--mini .q-expansion-item__content,
 .q-drawer--mini .module-drawer__home .block {
   display: none !important;
+}
+
+.q-drawer--mini .module-navigation__item {
+  justify-content: center;
+  padding: 0;
+}
+
+.q-drawer--mini .module-navigation__item .q-item__section--avatar {
+  min-width: auto;
+  padding-right: 0;
 }
 
 .q-drawer--mini .module-drawer__home {
