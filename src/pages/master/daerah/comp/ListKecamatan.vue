@@ -24,7 +24,7 @@
       <div class="wilayah-parent">
         <span class="wilayah-mobile-label">Kabupaten/Kota: </span>
         <span>{{ item.kabupaten?.nama || item.kabupaten_kode }}</span>
-        <span v-if="item.kabupaten?.provinsi?.nama" class="text-grey-6">
+        <span v-if="item.kabupaten?.provinsi?.nama" class="text-unik-text-muted">
           • {{ item.kabupaten.provinsi.nama }}
         </span>
       </div>

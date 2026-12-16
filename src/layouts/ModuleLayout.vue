@@ -59,8 +59,9 @@
 
     <q-drawer
       v-model="drawerOpen"
-      show-if-above
-      :mini="isCollapsed && !$q.screen.lt.md"
+      :behavior="isMobile ? 'mobile' : 'desktop'"
+      :overlay="isMobile"
+      :mini="isCollapsed && !isMobile"
       :width="278"
       :mini-width="74"
       :breakpoint="1023"
@@ -71,10 +72,6 @@
       <div class="module-drawer__surface">
         <div class="module-drawer__brand">
           <img :src="unikLogo" alt="U-NIK" />
-          <div class="module-drawer__brand-copy">
-            <strong>U-NIK</strong>
-            <span>Klinik Spesialis</span>
-          </div>
         </div>
 
         <div class="module-drawer__scroll">
@@ -101,11 +98,7 @@
                   <q-icon :name="sub.icon || 'circle'" />
                 </q-item-section>
                 <q-item-section>{{ sub.nama }}</q-item-section>
-                <q-tooltip
-                  v-if="isCollapsed && !$q.screen.lt.md"
-                  anchor="center right"
-                  self="center left"
-                >
+                <q-tooltip v-if="isCollapsed && !isMobile" anchor="center right" self="center left">
                   {{ sub.nama }}
                 </q-tooltip>
               </q-item>
@@ -123,7 +116,7 @@
           icon="home"
           label="Kembali ke Beranda"
           class="module-drawer__home"
-          @click="router.push('/')"
+          @click="goHome"
         />
       </div>
     </q-drawer>
@@ -135,8 +128,9 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useQuasar } from 'quasar'
+import { notifyUnavailable } from '@/utils/notify'
 import { useRoute, useRouter } from 'vue-router'
 import unikLogo from '@/assets/images/logo_unik_512px.png'
 import { useAuthStore } from '@/stores/global/auth'
@@ -147,7 +141,8 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const menuStore = useMenuStore()
-const drawerOpen = ref(true)
+const isMobile = computed(() => $q.screen.lt.md)
+const drawerOpen = ref(!isMobile.value)
 const isCollapsed = ref(false)
 
 const userInitial = computed(() => (authStore.user?.name ?? 'U').charAt(0).toUpperCase())
@@ -183,11 +178,12 @@ function isSubActive(submenu) {
 }
 
 function closeMobileDrawer() {
-  if ($q.screen.lt.md) drawerOpen.value = false
+  if (isMobile.value) drawerOpen.value = false
 }
 
-function notifyUnavailable() {
-  $q.notify({ message: 'Modul dalam pengembangan', color: 'info', position: 'top' })
+function goHome() {
+  closeMobileDrawer()
+  router.push('/')
 }
 
 function openSubmenu(submenu) {
@@ -204,9 +200,30 @@ function openSubmenu(submenu) {
 }
 
 function toggleDrawer() {
-  if ($q.screen.lt.md) drawerOpen.value = !drawerOpen.value
-  else isCollapsed.value = !isCollapsed.value
+  if (isMobile.value) {
+    drawerOpen.value = !drawerOpen.value
+    return
+  }
+
+  if (!drawerOpen.value) {
+    drawerOpen.value = true
+    isCollapsed.value = false
+    return
+  }
+
+  isCollapsed.value = !isCollapsed.value
 }
+
+watch(isMobile, (mobile) => {
+  drawerOpen.value = !mobile
+})
+
+watch(
+  () => route.fullPath,
+  () => {
+    closeMobileDrawer()
+  },
+)
 
 async function logout() {
   await authStore.logout()
@@ -221,14 +238,14 @@ onMounted(() => {
 <style scoped lang="scss">
 .module-layout,
 .module-page-container {
-  background: #f5f7fa;
+  background: var(--unik-bg);
 }
 
 .module-header {
-  background: #fff;
-  color: #102a43;
-  border-color: #dde7f0;
-  box-shadow: 0 2px 10px rgba(16, 42, 67, 0.04);
+  background: var(--unik-surface);
+  color: var(--unik-text);
+  border-color: var(--unik-border);
+  box-shadow: 0 2px 10px rgba(var(--unik-text-rgb), 0.04);
 }
 
 .module-header__toolbar {
@@ -240,12 +257,12 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 11px;
-  color: #102a43;
+  color: var(--unik-text);
   line-height: 1.25;
 }
 
 .module-header__clinic .q-icon {
-  color: #195eaa;
+  color: var(--unik-action);
 }
 .module-header__clinic strong,
 .module-header__clinic span {
@@ -255,16 +272,16 @@ onMounted(() => {
   font-size: 1rem;
 }
 .module-header__clinic span {
-  color: #536b87;
+  color: var(--unik-text-soft);
   font-size: 0.78rem;
 }
 .module-header__divider {
-  background: #dce5ef;
+  background: var(--unik-border);
 }
 .module-profile {
   gap: 9px;
   margin-left: 5px;
-  color: #102a43;
+  color: var(--unik-text);
 }
 .module-profile__name {
   max-width: 170px;
@@ -276,8 +293,8 @@ onMounted(() => {
 }
 
 .module-drawer {
-  color: #fff;
-  background: #102a43 !important;
+  color: var(--unik-surface);
+  background: var(--unik-text) !important;
 }
 
 /* QDrawer merender konten internal sendiri; :deep memastikan warna dan tinggi menembus scoped CSS. */
@@ -287,8 +304,8 @@ onMounted(() => {
   height: 100%;
   overflow: hidden;
   flex-direction: column;
-  background: #102a43 !important;
-  color: #fff;
+  background: var(--unik-text) !important;
+  color: var(--unik-surface);
 }
 
 .module-drawer__brand {
@@ -296,32 +313,18 @@ onMounted(() => {
   min-height: 77px;
   flex: 0 0 auto;
   align-items: center;
-  gap: 10px;
-  padding: 10px 22px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+  padding: 12px 22px;
+  border-bottom: 1px solid rgba(var(--unik-surface-rgb), 0.11);
 }
 
 .module-drawer__brand img {
-  width: 55px;
-  height: 55px;
-  object-fit: contain;
-  filter: brightness(0) invert(1) grayscale(1) contrast(2.2);
-}
-
-.module-drawer__brand-copy {
-  line-height: 1.18;
-  white-space: nowrap;
-}
-.module-drawer__brand-copy strong {
   display: block;
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-}
-.module-drawer__brand-copy span {
-  color: #dcecff;
-  font-size: 0.76rem;
-  font-weight: 600;
+  width: 154px;
+  max-width: 100%;
+  height: 46px;
+  object-fit: contain;
+  object-position: left center;
+  filter: brightness(0) invert(1) grayscale(1) contrast(2.2);
 }
 .module-drawer__scroll {
   flex: 1;
@@ -336,7 +339,7 @@ onMounted(() => {
 
 .module-navigation__section {
   padding: 6px 13px 10px;
-  color: #9eb9d7;
+  color: var(--unik-text-faint);
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -352,7 +355,7 @@ onMounted(() => {
 
 .module-navigation__empty {
   padding: 8px 13px;
-  color: #9eb9d7;
+  color: var(--unik-text-faint);
   font-size: 0.84rem;
 }
 
@@ -361,7 +364,7 @@ onMounted(() => {
   margin: 2px 0;
   padding: 0 13px;
   border-radius: 9px;
-  color: #f3f8ff;
+  color: var(--unik-surface-alt);
   font-size: 0.92rem;
   font-weight: 600;
 }
@@ -371,13 +374,13 @@ onMounted(() => {
   color: inherit;
 }
 .module-drawer :deep(.q-item:hover) {
-  background: rgba(255, 255, 255, 0.075);
+  background: rgba(var(--unik-surface-rgb), 0.075);
 }
 .module-drawer :deep(.submenu--active) {
-  background: #195eaa;
-  color: #fff;
+  background: var(--unik-action);
+  color: var(--unik-surface);
   font-weight: 700;
-  box-shadow: 0 7px 16px rgba(6, 27, 50, 0.2);
+  box-shadow: 0 7px 16px rgba(var(--unik-shadow-rgb), 0.2);
 }
 
 .module-drawer__home {
@@ -385,8 +388,8 @@ onMounted(() => {
   min-height: 44px;
   flex: 0 0 auto;
   margin: 8px 9px 14px;
-  color: #dbe8f7;
-  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  color: var(--unik-border-soft);
+  border-top: 1px solid rgba(var(--unik-surface-rgb), 0.11);
   border-radius: 8px;
   text-align: left;
 }
@@ -397,7 +400,7 @@ onMounted(() => {
   min-height: 0;
   flex: 1;
   flex-direction: column;
-  background: #102a43;
+  background: var(--unik-text);
 }
 
 @media (max-width: 1023px) {
@@ -423,24 +426,30 @@ onMounted(() => {
 .module-drawer .q-drawer__content {
   display: flex;
   height: 100%;
+  max-height: 100vh;
+  max-height: 100dvh;
   overflow: hidden;
   flex-direction: column;
-  background: #102a43 !important;
-  color: #fff;
+  background: var(--unik-text) !important;
+  color: var(--unik-surface);
 }
 
 .module-drawer__surface {
+  position: sticky;
+  top: 0;
   display: flex;
   height: 100%;
+  max-height: 100vh;
+  max-height: 100dvh;
   min-height: 0;
   flex: 1;
   flex-direction: column;
-  background: #102a43;
+  background: var(--unik-text);
 }
 
 .module-drawer__content .module-navigation__section {
   padding: 6px 13px 10px;
-  color: #9eb9d7 !important;
+  color: var(--unik-text-faint) !important;
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -453,7 +462,7 @@ onMounted(() => {
   margin: 2px 0;
   padding: 0 13px;
   border-radius: 9px;
-  color: #f3f8ff !important;
+  color: var(--unik-surface-alt) !important;
   font-size: 0.94rem;
   font-weight: 600;
 }
@@ -463,24 +472,29 @@ onMounted(() => {
 }
 .module-drawer__content .q-item__section,
 .module-drawer__content .q-item .q-icon {
-  color: #f3f8ff !important;
+  color: var(--unik-surface-alt) !important;
 }
 .module-drawer__content .q-item:hover {
-  background: rgba(255, 255, 255, 0.075);
+  background: rgba(var(--unik-surface-rgb), 0.075);
 }
 .module-drawer__content .submenu--active {
-  background: #195eaa !important;
-  color: #fff !important;
+  background: var(--unik-action) !important;
+  color: var(--unik-surface) !important;
   font-weight: 700;
-  box-shadow: 0 7px 16px rgba(6, 27, 50, 0.2);
+  box-shadow: 0 7px 16px rgba(var(--unik-shadow-rgb), 0.2);
 }
 
 .q-drawer--mini .module-drawer__brand {
   justify-content: center;
-  padding: 10px 11px;
+  padding: 12px 10px;
 }
 
-.q-drawer--mini .module-drawer__brand-copy,
+.q-drawer--mini .module-drawer__brand img {
+  width: 46px;
+  height: 36px;
+  object-position: center;
+}
+
 .q-drawer--mini .module-navigation__section,
 .q-drawer--mini .module-navigation__empty,
 .q-drawer--mini .q-item__section:not(.q-item__section--avatar),

@@ -1,6 +1,6 @@
 <template>
   <q-page class="daerah-page">
-    <div class="daerah-container">
+    <div class="daerah-container unik-page-container">
       <q-breadcrumbs class="daerah-breadcrumbs" active-color="primary">
         <q-breadcrumbs-el label="Beranda" icon="home" to="/" />
         <q-breadcrumbs-el label="Master" to="/menu/master" />
@@ -48,7 +48,7 @@
           align="left"
           active-color="primary"
           indicator-color="primary"
-          class="text-grey-7 q-px-sm"
+          class="text-unik-text-muted q-px-sm"
           outside-arrows
           mobile-arrows
           @update:model-value="onTabChange"
@@ -264,32 +264,32 @@ const summaryCards = computed(() => [
     label: 'Provinsi',
     value: daerahStore.summary?.provinsi ?? 0,
     icon: 'public',
-    bg: '#eaf3fc',
-    color: '#195eaa',
+    bg: 'var(--unik-action-soft)',
+    color: 'var(--unik-action)',
   },
   {
     tab: 'kabupaten',
     label: 'Kabupaten / Kota',
     value: daerahStore.summary?.kabupaten ?? 0,
     icon: 'location_city',
-    bg: '#e7f8f0',
-    color: '#0f766e',
+    bg: 'var(--unik-positive-soft)',
+    color: 'var(--unik-positive-strong)',
   },
   {
     tab: 'kecamatan',
     label: 'Kecamatan',
     value: daerahStore.summary?.kecamatan ?? 0,
     icon: 'account_balance',
-    bg: '#ecfeff',
-    color: '#0891b2',
+    bg: 'var(--unik-info-soft)',
+    color: 'var(--unik-info-strong)',
   },
   {
     tab: 'kelurahan',
     label: 'Desa / Kelurahan',
     value: daerahStore.summary?.kelurahan ?? 0,
     icon: 'home_work',
-    bg: '#fef3c7',
-    color: '#b45309',
+    bg: 'var(--unik-warning-soft)',
+    color: 'var(--unik-warning-strong)',
   },
 ])
 
@@ -441,16 +441,16 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .daerah-page {
-  background: #f5f7fa;
+  background: var(--unik-bg);
 }
 
 .daerah-container {
-  padding: 24px 28px 48px;
+  // Jarak halaman diatur kelas global .unik-page-container.
 }
 
 .daerah-breadcrumbs {
   margin-bottom: 14px;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.86rem;
   font-weight: 600;
 }
@@ -466,7 +466,7 @@ onMounted(() => {
 
 .daerah-header h1 {
   margin: 0;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1.55rem;
   font-weight: 800;
   line-height: 1.2;
@@ -474,16 +474,16 @@ onMounted(() => {
 
 .daerah-header p {
   margin: 4px 0 0;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.9rem;
 }
 
 .summary-card,
 .tabs-card,
 .filter-card {
-  border-color: #dce6f0;
+  border-color: var(--unik-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--unik-surface);
 }
 
 .summary-card--clickable {
@@ -495,19 +495,19 @@ onMounted(() => {
 
 .summary-card--clickable:hover,
 .summary-card--active {
-  border-color: #195eaa;
-  box-shadow: 0 6px 16px rgba(25, 94, 170, 0.08);
+  border-color: var(--unik-action);
+  box-shadow: 0 6px 16px rgba(var(--unik-action-rgb), 0.08);
 }
 
 .summary-label {
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.8rem;
   font-weight: 600;
 }
 
 .summary-value {
   margin-top: 4px;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1.6rem;
   font-weight: 800;
   line-height: 1.15;
@@ -519,11 +519,5 @@ onMounted(() => {
   height: 46px;
   place-items: center;
   border-radius: 12px;
-}
-
-@media (max-width: 700px) {
-  .daerah-container {
-    padding: 16px 14px 36px;
-  }
 }
 </style>

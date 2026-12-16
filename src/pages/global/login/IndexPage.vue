@@ -96,12 +96,11 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useQuasar } from 'quasar'
+import { errorMessage, notifyError, notifyInfo, notifySuccess } from '@/utils/notify'
 import { useAuthStore } from '@/stores/global/auth'
 import clinicReception from '@/assets/images/unik-specialist-reception-wall-sign.png'
 import unikLogo from '@/assets/images/logo_unik_512px.png'
 
-const $q = useQuasar()
 const router = useRouter()
 const authStore = useAuthStore()
 const loginForm = ref(null)
@@ -123,36 +122,18 @@ async function submitLogin() {
       password: password.value,
     })
 
-    $q.notify({
-      message: `Login berhasil. Selamat datang, ${payload.user.name}.`,
-      color: 'positive',
-      position: 'top',
-    })
+    notifySuccess(`Login berhasil. Selamat datang, ${payload.user.name}.`)
 
     await router.replace('/')
   } catch (error) {
-    const responseData = error?.response?.data
-    const message = error?.response
-      ? (responseData?.errors?.username?.[0] ??
-        responseData?.message ??
-        'Login tidak dapat diproses.')
-      : 'Tidak dapat terhubung ke server. Silakan coba kembali.'
-
-    $q.notify({
-      message,
-      color: 'negative',
-      position: 'top',
-    })
+    notifyError(errorMessage(error, 'Login tidak dapat diproses.'), { icon: 'lock' })
   } finally {
     isLoading.value = false
   }
 }
 
 function showForgotInfo() {
-  $q.notify({
-    message: 'Silakan hubungi administrator klinik untuk pengaturan ulang password.',
-    color: 'info',
-    position: 'top',
+  notifyInfo('Silakan hubungi administrator klinik untuk pengaturan ulang password.', {
     timeout: 3200,
   })
 }
@@ -161,7 +142,7 @@ function showForgotInfo() {
 <style scoped lang="scss">
 .login-page {
   min-height: 100vh;
-  background: #f5f7fa;
+  background: var(--unik-bg);
 }
 
 .login-shell {
@@ -185,7 +166,7 @@ function showForgotInfo() {
     width: 166px;
     height: 110%;
     border-radius: 50%;
-    background: #f5f7fa;
+    background: var(--unik-bg);
     content: '';
   }
 
@@ -207,9 +188,9 @@ function showForgotInfo() {
     z-index: 1;
     background: linear-gradient(
       90deg,
-      rgba(16, 42, 67, 0.5) 0%,
-      rgba(16, 42, 67, 0.28) 56%,
-      rgba(16, 42, 67, 0.08) 100%
+      rgba(var(--unik-text-rgb), 0.5) 0%,
+      rgba(var(--unik-text-rgb), 0.28) 56%,
+      rgba(var(--unik-text-rgb), 0.08) 100%
     );
   }
 }
@@ -237,7 +218,7 @@ function showForgotInfo() {
   flex-direction: column;
   justify-content: flex-end;
   padding: 50px clamp(44px, 6vw, 100px) 68px;
-  color: #fff;
+  color: var(--unik-surface);
 }
 
 .visual-copy {
@@ -276,7 +257,7 @@ function showForgotInfo() {
   flex-direction: column;
   justify-content: center;
   padding: 48px clamp(42px, 8vw, 130px) 34px clamp(56px, 9vw, 144px);
-  background: #f5f7fa;
+  background: var(--unik-bg);
 }
 
 .form-wrap {
@@ -301,7 +282,7 @@ function showForgotInfo() {
 
   h2 {
     margin: 0;
-    color: #102a43;
+    color: var(--unik-text);
     font-size: clamp(1.75rem, 2.35vw, 2.25rem);
     font-weight: 700;
     line-height: 1.2;
@@ -317,22 +298,22 @@ function showForgotInfo() {
 .form-field :deep(.q-field__control) {
   min-height: 57px;
   border-radius: 9px;
-  background: #fff;
+  background: var(--unik-surface);
 }
 
 .form-field :deep(.q-field__native),
 .form-field :deep(.q-field__label) {
-  color: #41536e;
+  color: var(--unik-text-soft);
 }
 
 .form-field :deep(.q-field__prepend),
 .form-field :deep(.q-field__append) {
-  color: #6d7d93;
+  color: var(--unik-text-muted);
 }
 
 .form-field :deep(.q-field--focused .q-field__control),
 .form-options :deep(.q-checkbox__inner--truthy) {
-  color: #195eaa;
+  color: var(--unik-action);
 }
 
 .form-options {
@@ -340,7 +321,7 @@ function showForgotInfo() {
   align-items: center;
   justify-content: space-between;
   margin-top: -2px;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.87rem;
 }
 
@@ -348,7 +329,7 @@ function showForgotInfo() {
   padding: 4px 0;
   border: 0;
   background: transparent;
-  color: #195eaa;
+  color: var(--unik-action);
   cursor: pointer;
   font: inherit;
   font-weight: 600;
@@ -356,7 +337,7 @@ function showForgotInfo() {
 
 .forgot-password:hover,
 .help-text a:hover {
-  color: #102a43;
+  color: var(--unik-text);
   text-decoration: underline;
 }
 
@@ -364,7 +345,7 @@ function showForgotInfo() {
   min-height: 56px;
   margin-top: 6px;
   border-radius: 9px;
-  background: #195eaa !important;
+  background: var(--unik-action) !important;
   font-size: 0.98rem;
   font-weight: 700;
   letter-spacing: 0;
@@ -372,12 +353,12 @@ function showForgotInfo() {
 
 .help-text {
   margin: 25px 0 0;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.86rem;
   text-align: center;
 
   a {
-    color: #195eaa;
+    color: var(--unik-action);
     font-weight: 600;
     text-decoration: none;
   }
@@ -385,7 +366,7 @@ function showForgotInfo() {
 
 .copyright {
   margin: 30px 0 0;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.75rem;
   text-align: center;
 }

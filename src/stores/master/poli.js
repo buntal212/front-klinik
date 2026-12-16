@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { api } from '@/boot/axios'
+import { errorMessage } from '@/utils/notify'
 
 export const usePoliStore = defineStore('master-poli', {
   state: () => ({
@@ -68,7 +69,7 @@ export const usePoliStore = defineStore('master-poli', {
         this.hasMore = Boolean(data.links?.next) || currentPage < lastPage
         this.totalItems = data.meta?.total ?? this.items.length
       } catch (error) {
-        this.error = error?.response?.data?.message ?? 'Data poli belum dapat dimuat.'
+        this.error = errorMessage(error, 'Data poli belum dapat dimuat.')
       } finally {
         this.isLoading = false
         this.isLoadingMore = false

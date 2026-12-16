@@ -4,13 +4,13 @@
     persistent
     @update:model-value="$emit('update:modelValue', $event)"
   >
-    <q-card class="form-sb-card">
+    <q-card class="form-sb-card unik-form-dialog">
       <q-card-section class="row items-center justify-between">
         <div>
           <div class="text-h6 text-weight-bold text-navy">
             {{ sistemBayarId ? 'Ubah Sistem Bayar' : 'Tambah Sistem Bayar Baru' }}
           </div>
-          <div class="text-caption text-grey-7">
+          <div class="text-caption text-unik-text-muted">
             {{
               form.kode_sistem_bayar
                 ? `Kode Sistem Bayar: ${form.kode_sistem_bayar}`
@@ -28,8 +28,8 @@
       </div>
 
       <q-form v-else @submit.prevent="submitForm">
-        <q-card-section class="q-gutter-md">
-          <q-banner v-if="formError" class="bg-red-1 text-negative" rounded dense>
+        <q-card-section class="unik-form-body">
+          <q-banner v-if="formError" class="unik-alert-error" rounded dense>
             {{ formError }}
           </q-banner>
 
@@ -113,7 +113,7 @@
 
 <script setup>
 import { reactive, ref, watch } from 'vue'
-import { useQuasar } from 'quasar'
+import { errorMessage, notifySuccess } from '@/utils/notify'
 import { SISTEM_BAYAR_JENIS_OPTIONS, useSistemBayarStore } from '@/stores/master/sistembayar'
 
 const props = defineProps({
@@ -124,7 +124,6 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'saved'])
 
-const $q = useQuasar()
 const sistemBayarStore = useSistemBayarStore()
 const loadingDetail = ref(false)
 const formError = ref('')
@@ -172,7 +171,7 @@ watch(
       const detail = await sistemBayarStore.fetchDetail(id)
       applyDetail(detail)
     } catch (error) {
-      formError.value = error?.response?.data?.message ?? 'Detail sistem bayar gagal dimuat.'
+      formError.value = errorMessage(error, 'Detail sistem bayar gagal dimuat.')
     } finally {
       loadingDetail.value = false
     }
@@ -187,29 +186,21 @@ async function submitForm() {
     const saved = await sistemBayarStore.save({ ...form }, props.sistemBayarId, props.filters)
     emit('saved', saved)
     emit('update:modelValue', false)
-    $q.notify({
-      type: 'positive',
-      message: props.sistemBayarId
+    notifySuccess(
+      props.sistemBayarId
         ? 'Data sistem bayar berhasil diperbarui.'
         : 'Sistem bayar baru berhasil ditambahkan.',
-      position: 'top',
-    })
+    )
   } catch (error) {
     const responseData = error?.response?.data
     fieldErrors.value = responseData?.errors ?? {}
-    formError.value = responseData?.message ?? 'Gagal menyimpan data sistem bayar.'
+    formError.value = errorMessage(error, 'Gagal menyimpan data sistem bayar.')
   }
 }
 </script>
 
 <style scoped lang="scss">
-.form-sb-card {
-  width: 100%;
-  max-width: 540px;
-  border-radius: 16px;
-}
-
 .text-navy {
-  color: #102a43;
+  color: var(--unik-text);
 }
 </style>

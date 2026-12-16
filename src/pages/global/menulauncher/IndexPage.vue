@@ -16,7 +16,10 @@
         <q-breadcrumbs-el :label="menu.nama" />
       </q-breadcrumbs>
 
-      <section class="module-banner" :style="{ '--module-color': menu.warna || '#195eaa' }">
+      <section
+        class="module-banner"
+        :style="{ '--module-color': menu.warna || 'var(--unik-action)' }"
+      >
         <div class="module-banner__accent" aria-hidden="true"></div>
         <div class="module-banner__photo-wash" aria-hidden="true"></div>
         <img class="module-banner__image" :src="receptionImage" alt="Interior Klinik U-NIK" />
@@ -54,17 +57,21 @@
 
 <script setup>
 import { computed, onMounted } from 'vue'
-import { useQuasar } from 'quasar'
+import { notifyUnavailable } from '@/utils/notify'
 import { useRoute, useRouter } from 'vue-router'
 import MenuCard from '@/components/MenuCard.vue'
 import receptionImage from '@/assets/images/unik-specialist-reception-wall-sign.png'
 import { useMenuStore } from '@/stores/global/menu'
 
-const $q = useQuasar()
 const route = useRoute()
 const router = useRouter()
 const menuStore = useMenuStore()
-const submenuTones = ['#25b788', '#1f9ee3', '#ff922b', '#8255df']
+const submenuTones = [
+  'var(--unik-accent-green)',
+  'var(--unik-accent-sky)',
+  'var(--unik-accent-orange)',
+  'var(--unik-accent-purple)',
+]
 
 const menu = computed(() => menuStore.menus.find((item) => item.kode === route.params.kode))
 
@@ -80,7 +87,7 @@ function openSubmenu(submenu) {
     return
   }
 
-  $q.notify({ message: 'Modul dalam pengembangan', color: 'info', position: 'top' })
+  notifyUnavailable()
 }
 
 onMounted(() => menuStore.fetchMenus())
@@ -89,7 +96,7 @@ onMounted(() => menuStore.fetchMenus())
 <style lang="scss">
 .module-menu-page {
   min-height: 100vh;
-  background: #f5f7fa;
+  background: var(--unik-bg);
 }
 
 .module-content {
@@ -100,7 +107,7 @@ onMounted(() => menuStore.fetchMenus())
 
 .module-breadcrumbs {
   margin: 0 0 18px;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.88rem;
   font-weight: 600;
 }
@@ -109,9 +116,9 @@ onMounted(() => menuStore.fetchMenus())
   position: relative;
   overflow: hidden;
   height: 174px;
-  border: 1px solid #d7e6f3;
+  border: 1px solid var(--unik-border);
   border-radius: 17px;
-  background: #fafdff;
+  background: var(--unik-surface-alt);
 }
 
 .module-banner__accent {
@@ -122,7 +129,7 @@ onMounted(() => menuStore.fetchMenus())
   width: 540px;
   height: 360px;
   border-radius: 0 0 0 62%;
-  background: #e5f3ff;
+  background: var(--unik-action-soft);
   transform: rotate(-13deg);
   opacity: 0.76;
   pointer-events: none;
@@ -133,7 +140,7 @@ onMounted(() => menuStore.fetchMenus())
   z-index: 1;
   inset: 0 0 0 auto;
   width: min(31%, 440px);
-  background: rgba(224, 243, 255, 0.44);
+  background: rgba(var(--unik-wash-rgb), 0.44);
   pointer-events: none;
 }
 
@@ -168,7 +175,7 @@ onMounted(() => menuStore.fetchMenus())
   border-radius: 19px;
   background: var(--module-color);
   box-shadow: 0 10px 18px color-mix(in srgb, var(--module-color) 24%, transparent);
-  color: #fff;
+  color: var(--unik-surface);
 }
 
 .module-banner__copy {
@@ -176,7 +183,7 @@ onMounted(() => menuStore.fetchMenus())
 }
 .module-banner h1 {
   margin: 0;
-  color: #0e1a4a;
+  color: var(--unik-text-strong);
   font-size: clamp(1.9rem, 2.3vw, 2.3rem);
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -184,7 +191,7 @@ onMounted(() => menuStore.fetchMenus())
 }
 .module-banner p {
   margin: 8px 0 0;
-  color: #2f4f75;
+  color: var(--unik-text-soft);
   font-size: 1.06rem;
   font-weight: 500;
   line-height: 1.45;
@@ -195,7 +202,7 @@ onMounted(() => menuStore.fetchMenus())
 }
 .module-list h2 {
   margin: 0 0 22px;
-  color: #0e1a4a;
+  color: var(--unik-text-strong);
   font-size: 1.52rem;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -212,12 +219,12 @@ onMounted(() => menuStore.fetchMenus())
   place-content: center;
   justify-items: center;
   gap: 14px;
-  color: #64748b;
+  color: var(--unik-text-muted);
   text-align: center;
 }
 .module-state h1 {
   margin: 0;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1.35rem;
 }
 .module-state--compact {

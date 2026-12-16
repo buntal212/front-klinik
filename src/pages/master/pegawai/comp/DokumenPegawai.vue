@@ -3,7 +3,7 @@
     <div class="row items-center justify-between q-mb-md">
       <div>
         <div class="text-subtitle1 text-weight-bold text-navy">Dokumen Kepegawaian</div>
-        <div class="text-caption text-grey-7">
+        <div class="text-caption text-unik-text-muted">
           Kelola STR, SIP, sertifikat kompetensi, dan dokumen pendukung lainnya secara privat.
         </div>
       </div>
@@ -19,7 +19,7 @@
       />
     </div>
 
-    <q-banner v-if="error" class="bg-red-1 text-negative q-mb-md" rounded dense>
+    <q-banner v-if="error" class="unik-alert-error q-mb-md" rounded dense>
       {{ error }}
       <template #action>
         <q-btn flat dense no-caps color="negative" label="Muat Ulang" @click="loadDokumen" />
@@ -31,9 +31,9 @@
     </div>
 
     <div v-else-if="items.length === 0" class="dokumen-empty">
-      <q-icon name="folder_open" size="36px" color="grey-5" />
-      <div class="text-subtitle2 text-grey-8 q-mt-xs">Belum ada dokumen tercatat</div>
-      <div class="text-caption text-grey-6">
+      <q-icon name="folder_open" size="36px" color="unik-text-faint" />
+      <div class="text-subtitle2 text-unik-text-soft q-mt-xs">Belum ada dokumen tercatat</div>
+      <div class="text-caption text-unik-text-muted">
         Tambahkan STR, SIP, atau sertifikat kompetensi untuk memantau masa berlaku.
       </div>
     </div>
@@ -43,7 +43,11 @@
         <q-card-section class="row items-start justify-between q-col-gutter-md">
           <div class="col-12 col-md-8">
             <div class="row items-center q-gutter-sm q-mb-xs">
-              <q-badge color="blue-1" text-color="primary" class="text-weight-bold q-px-sm q-py-xs">
+              <q-badge
+                color="unik-action-soft"
+                text-color="primary"
+                class="text-weight-bold q-px-sm q-py-xs"
+              >
                 {{ doc.jenis_dokumen }}
               </q-badge>
               <q-badge :color="statusMeta(doc.status).color" class="q-px-sm q-py-xs">
@@ -55,7 +59,7 @@
               {{ doc.nomor_dokumen || 'Tanpa Nomor Dokumen' }}
             </div>
 
-            <div class="text-caption text-grey-7 q-mt-xs">
+            <div class="text-caption text-unik-text-muted q-mt-xs">
               <span v-if="doc.instansi_penerbit">Penerbit: {{ doc.instansi_penerbit }}</span>
               <span v-if="doc.instansi_penerbit && (doc.tanggal_terbit || doc.tanggal_berakhir)">
                 •
@@ -68,7 +72,7 @@
               <span v-else-if="!doc.tanggal_berakhir">Berlaku: Tanpa batas masa berlaku</span>
             </div>
 
-            <div v-if="doc.keterangan" class="text-caption text-grey-8 q-mt-xs">
+            <div v-if="doc.keterangan" class="text-caption text-unik-text-soft q-mt-xs">
               {{ doc.keterangan }}
             </div>
           </div>
@@ -126,7 +130,7 @@
     </div>
 
     <q-dialog v-model="formDialog" persistent>
-      <q-card style="width: 100%; max-width: 540px; border-radius: 14px">
+      <q-card class="unik-form-dialog">
         <q-card-section class="row items-center justify-between">
           <div class="text-h6 text-weight-bold">
             {{ form.id ? 'Ubah Dokumen' : 'Tambah Dokumen' }}
@@ -137,8 +141,8 @@
         <q-separator />
 
         <q-form @submit.prevent="save">
-          <q-card-section class="q-gutter-md">
-            <q-banner v-if="formError" class="bg-red-1 text-negative" rounded dense>
+          <q-card-section class="unik-form-body">
+            <q-banner v-if="formError" class="unik-alert-error" rounded dense>
               {{ formError }}
             </q-banner>
 
@@ -188,22 +192,20 @@
 
             <div class="row q-col-gutter-md items-center">
               <div class="col-12 col-sm-6">
-                <q-input
+                <DateInput
                   v-model="form.tanggal_terbit"
-                  outlined
                   dense
-                  type="date"
+                  clearable
                   label="Tanggal Terbit"
                   :error="Boolean(fieldErrors.tanggal_terbit)"
                   :error-message="fieldErrors.tanggal_terbit?.[0]"
                 />
               </div>
               <div class="col-12 col-sm-6">
-                <q-input
+                <DateInput
                   v-model="form.tanggal_berakhir"
-                  outlined
                   dense
-                  type="date"
+                  clearable
                   label="Tanggal Berakhir"
                   :disable="tanpaBatas"
                   :error="Boolean(fieldErrors.tanggal_berakhir)"
@@ -266,9 +268,9 @@
     </q-dialog>
 
     <q-dialog v-model="deleteDialog">
-      <q-card style="width: 100%; max-width: 390px; border-radius: 14px">
+      <q-card class="unik-confirm-dialog">
         <q-card-section class="text-h6 text-weight-bold">Hapus Dokumen</q-card-section>
-        <q-card-section class="text-body2 text-grey-8">
+        <q-card-section class="text-body2 text-unik-text-soft">
           Yakin ingin menghapus dokumen
           <strong>{{ deleteTarget?.jenis_dokumen }}</strong>
           ({{ deleteTarget?.nomor_dokumen || 'tanpa nomor' }})?
@@ -291,7 +293,8 @@
 
 <script setup>
 import { onMounted, reactive, ref, watch } from 'vue'
-import { useQuasar } from 'quasar'
+import DateInput from '@/components/DateInput.vue'
+import { errorMessage, notifyError, notifyErrorFrom, notifySuccess } from '@/utils/notify'
 import { usePegawaiStore } from '@/stores/master/pegawai'
 
 const props = defineProps({
@@ -302,7 +305,6 @@ const props = defineProps({
 
 const emit = defineEmits(['changed'])
 
-const $q = useQuasar()
 const pegawaiStore = usePegawaiStore()
 
 const items = ref([])
@@ -365,7 +367,7 @@ async function loadDokumen() {
   try {
     items.value = await pegawaiStore.fetchDokumen(props.pegawaiId)
   } catch (err) {
-    error.value = err?.response?.data?.message ?? 'Gagal memuat daftar dokumen.'
+    error.value = errorMessage(err, 'Gagal memuat daftar dokumen.')
   } finally {
     isLoading.value = false
   }
@@ -412,11 +414,7 @@ function onToggleTanpaBatas(checked) {
 }
 
 function onFileRejected() {
-  $q.notify({
-    type: 'negative',
-    message: 'File tidak valid. Gunakan PDF/JPG/PNG/WEBP maksimal 5 MB.',
-    position: 'top',
-  })
+  notifyError('File tidak valid. Gunakan PDF/JPG/PNG/WEBP maksimal 5 MB.')
 }
 
 async function save() {
@@ -446,15 +444,11 @@ async function save() {
     formDialog.value = false
     await loadDokumen()
     emit('changed')
-    $q.notify({
-      type: 'positive',
-      message: 'Dokumen pegawai berhasil disimpan.',
-      position: 'top',
-    })
+    notifySuccess('Dokumen pegawai berhasil disimpan.')
   } catch (err) {
     const responseData = err?.response?.data
     fieldErrors.value = responseData?.errors ?? {}
-    formError.value = responseData?.message ?? 'Gagal menyimpan dokumen.'
+    formError.value = errorMessage(err, 'Gagal menyimpan dokumen.')
   } finally {
     isSaving.value = false
   }
@@ -473,17 +467,9 @@ async function confirmDelete() {
     deleteDialog.value = false
     await loadDokumen()
     emit('changed')
-    $q.notify({
-      type: 'positive',
-      message: 'Dokumen berhasil dihapus.',
-      position: 'top',
-    })
+    notifySuccess('Dokumen berhasil dihapus.')
   } catch (err) {
-    $q.notify({
-      type: 'negative',
-      message: err?.response?.data?.message ?? 'Gagal menghapus dokumen.',
-      position: 'top',
-    })
+    notifyErrorFrom(err, 'Gagal menghapus dokumen.')
   } finally {
     isDeleting.value = false
   }
@@ -497,11 +483,7 @@ async function openFile(doc, inline) {
       filename: `${doc.jenis_dokumen}-${doc.nomor_dokumen || doc.id}`,
     })
   } catch (err) {
-    $q.notify({
-      type: 'negative',
-      message: err?.response?.data?.message ?? 'File dokumen gagal diakses.',
-      position: 'top',
-    })
+    notifyErrorFrom(err, 'File dokumen gagal diakses.')
   } finally {
     downloadingId.value = null
   }
@@ -525,21 +507,21 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .text-navy {
-  color: #102a43;
+  color: var(--unik-text);
 }
 
 .dokumen-empty {
   display: grid;
   place-items: center;
   padding: 28px 16px;
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed var(--unik-border-strong);
   border-radius: 12px;
-  background: #f8fafc;
+  background: var(--unik-surface-alt);
   text-align: center;
 }
 
 .dokumen-item {
-  border-color: #dce6f0;
+  border-color: var(--unik-border);
   border-radius: 12px;
 }
 </style>

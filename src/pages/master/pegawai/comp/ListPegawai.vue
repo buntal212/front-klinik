@@ -1,6 +1,6 @@
 <template>
   <q-card flat bordered class="pegawai-list-card">
-    <q-banner v-if="error" class="bg-red-1 text-negative q-ma-md" rounded>
+    <q-banner v-if="error" class="unik-alert-error q-ma-md" rounded>
       <template #avatar><q-icon name="error_outline" color="negative" /></template>
       {{ error }}
       <template #action>
@@ -14,7 +14,7 @@
     </div>
 
     <div v-else-if="!isLoading && !error && items.length === 0" class="pegawai-state">
-      <q-icon name="person_search" size="46px" color="grey-5" />
+      <q-icon name="person_search" size="46px" color="unik-text-faint" />
       <h3>Data pegawai tidak ditemukan</h3>
       <p>
         {{
@@ -61,7 +61,12 @@
         <div class="pegawai-rows">
           <div v-for="pegawai in items" :key="pegawai.id" class="pegawai-row">
             <div class="pegawai-cell pegawai-cell--identity">
-              <q-avatar size="46px" color="blue-1" text-color="primary" class="pegawai-avatar">
+              <q-avatar
+                size="46px"
+                color="unik-action-soft"
+                text-color="primary"
+                class="pegawai-avatar"
+              >
                 <img
                   v-if="pegawai.has_foto && photoUrls[pegawai.id]"
                   :src="photoUrls[pegawai.id]"
@@ -86,8 +91,8 @@
                   v-for="item in pegawai.profesi"
                   :key="`p-${item.id}`"
                   dense
-                  color="teal-1"
-                  text-color="teal-9"
+                  color="unik-positive-soft"
+                  text-color="unik-positive-strong"
                   size="sm"
                 >
                   {{ item.nama }}
@@ -96,7 +101,7 @@
                   v-for="item in pegawai.jabatan"
                   :key="`j-${item.id}`"
                   dense
-                  color="blue-1"
+                  color="unik-action-soft"
                   text-color="primary"
                   size="sm"
                 >
@@ -104,7 +109,7 @@
                 </q-chip>
                 <span
                   v-if="!pegawai.profesi?.length && !pegawai.jabatan?.length"
-                  class="text-caption text-grey-6"
+                  class="text-caption text-unik-text-muted"
                 >
                   Belum diatur
                 </span>
@@ -117,14 +122,14 @@
                   v-for="unit in pegawai.unit_kerja"
                   :key="`u-${unit.id}`"
                   dense
-                  color="grey-2"
-                  text-color="grey-9"
+                  color="unik-neutral-soft"
+                  text-color="unik-text-soft"
                   size="sm"
                 >
                   {{ unit.nama }}
                 </q-chip>
               </div>
-              <div class="text-caption text-grey-7 q-mt-xs">
+              <div class="text-caption text-unik-text-muted q-mt-xs">
                 <span>{{
                   pegawai.status_kepegawaian?.nama || 'Status kepegawaian belum diisi'
                 }}</span>
@@ -133,7 +138,10 @@
             </div>
 
             <div class="pegawai-cell pegawai-cell--status">
-              <q-badge :color="pegawai.is_active ? 'positive' : 'grey-6'" class="q-px-sm q-py-xs">
+              <q-badge
+                :color="pegawai.is_active ? 'positive' : 'unik-text-muted'"
+                class="q-px-sm q-py-xs"
+              >
                 {{ pegawai.is_active ? 'Aktif' : 'Nonaktif' }}
               </q-badge>
             </div>
@@ -250,9 +258,9 @@ watch(
 
 <style scoped lang="scss">
 .pegawai-list-card {
-  border-color: #dce6f0;
+  border-color: var(--unik-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--unik-surface);
   overflow: hidden;
 }
 
@@ -263,13 +271,13 @@ watch(
   justify-items: center;
   padding: 32px 20px;
   text-align: center;
-  color: #64748b;
+  color: var(--unik-text-muted);
   gap: 8px;
 }
 
 .pegawai-state h3 {
   margin: 6px 0 0;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1.08rem;
   font-weight: 700;
 }
@@ -285,9 +293,9 @@ watch(
   grid-template-columns: 2.2fr 1.5fr 1.6fr 0.7fr 0.9fr;
   gap: 14px;
   padding: 13px 20px;
-  border-bottom: 1px solid #e4ebf2;
-  background: #f8fafc;
-  color: #52657a;
+  border-bottom: 1px solid var(--unik-border);
+  background: var(--unik-surface-alt);
+  color: var(--unik-text-soft);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -300,12 +308,12 @@ watch(
   gap: 14px;
   align-items: center;
   padding: 14px 20px;
-  border-bottom: 1px solid #eef2f6;
+  border-bottom: 1px solid var(--unik-divider);
   transition: background 0.15s ease;
 }
 
 .pegawai-row:hover {
-  background: #f8fbff;
+  background: var(--unik-surface-hover);
 }
 
 .pegawai-cell--identity {
@@ -330,7 +338,7 @@ watch(
 }
 
 .pegawai-name {
-  color: #102a43;
+  color: var(--unik-text);
   font-weight: 700;
   font-size: 0.95rem;
   cursor: pointer;
@@ -340,17 +348,17 @@ watch(
 }
 
 .pegawai-name:hover {
-  color: #195eaa;
+  color: var(--unik-action);
 }
 
 .pegawai-meta {
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.78rem;
   margin-top: 2px;
 }
 
 .pegawai-code {
-  color: #195eaa;
+  color: var(--unik-action);
   font-weight: 600;
 }
 

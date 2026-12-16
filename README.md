@@ -1,5 +1,9 @@
 # U-Nik App (unik)
 
+## Panduan kode
+
+Helper global (notifikasi, umur) dan aturan pemakaiannya ada di [docs/komponen-global.md](docs/komponen-global.md).
+
 ## Install the dependencies
 
 ```bash

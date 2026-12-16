@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { api } from '@/boot/axios'
+import { errorMessage } from '@/utils/notify'
 
 const LEVEL_DEFAULT_PER_PAGE = {
   provinsi: 40,
@@ -99,9 +100,10 @@ export const useDaerahStore = defineStore('master-daerah', {
         state.hasMore = Boolean(data.links?.next) || currentPage < lastPage
         state.total = data.meta?.total ?? state.items.length
       } catch (error) {
-        state.error =
-          error?.response?.data?.message ??
-          `Data ${LEVEL_LABELS[level] ?? 'wilayah'} belum dapat dimuat.`
+        state.error = errorMessage(
+          error,
+          `Data ${LEVEL_LABELS[level] ?? 'wilayah'} belum dapat dimuat.`,
+        )
       } finally {
         state.isLoading = false
         state.isLoadingMore = false

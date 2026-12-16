@@ -1,6 +1,6 @@
 <template>
   <q-page class="sb-page">
-    <div class="sb-container">
+    <div class="sb-container unik-page-container">
       <q-breadcrumbs class="sb-breadcrumbs" active-color="primary">
         <q-breadcrumbs-el label="Beranda" icon="home" to="/" />
         <q-breadcrumbs-el label="Master" to="/menu/master" />
@@ -104,7 +104,7 @@
     />
 
     <q-dialog v-model="statusDialog.open">
-      <q-card style="width: 100%; max-width: 400px; border-radius: 14px">
+      <q-card class="unik-confirm-dialog">
         <q-card-section class="text-h6 text-weight-bold">
           {{
             statusDialog.sistemBayar?.is_active
@@ -112,7 +112,7 @@
               : 'Aktifkan Sistem Bayar'
           }}
         </q-card-section>
-        <q-card-section class="text-body2 text-grey-8">
+        <q-card-section class="text-body2 text-unik-text-soft">
           {{
             statusDialog.sistemBayar?.is_active
               ? `Yakin ingin menonaktifkan "${statusDialog.sistemBayar?.nama_sistem_bayar}" (${statusDialog.sistemBayar?.kode_sistem_bayar})?`
@@ -137,12 +137,11 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useQuasar } from 'quasar'
+import { notifyErrorFrom, notifySuccess } from '@/utils/notify'
 import { SISTEM_BAYAR_JENIS_OPTIONS, useSistemBayarStore } from '@/stores/master/sistembayar'
 import ListSistemBayar from './comp/ListSistemBayar.vue'
 import FormSistemBayar from './comp/FormSistemBayar.vue'
 
-const $q = useQuasar()
 const sistemBayarStore = useSistemBayarStore()
 
 const filters = reactive({
@@ -186,22 +185,22 @@ const summaryCards = computed(() => [
     label: 'Total Sistem Bayar',
     value: sistemBayarStore.summary?.total,
     icon: 'payments',
-    bg: '#eaf3fc',
-    color: '#195eaa',
+    bg: 'var(--unik-action-soft)',
+    color: 'var(--unik-action)',
   },
   {
     label: 'Sistem Bayar Aktif',
     value: sistemBayarStore.summary?.aktif,
     icon: 'check_circle',
-    bg: '#e7f8f0',
-    color: '#0f766e',
+    bg: 'var(--unik-positive-soft)',
+    color: 'var(--unik-positive-strong)',
   },
   {
     label: 'Sistem Bayar Nonaktif',
     value: sistemBayarStore.summary?.nonaktif,
     icon: 'block',
-    bg: '#f1f5f9',
-    color: '#64748b',
+    bg: 'var(--unik-neutral-soft)',
+    color: 'var(--unik-text-muted)',
   },
 ])
 
@@ -245,17 +244,9 @@ async function confirmToggleStatus() {
     const wasActive = statusDialog.sistemBayar.is_active
     await sistemBayarStore.toggleStatus(statusDialog.sistemBayar, cleanFilters.value)
     statusDialog.open = false
-    $q.notify({
-      type: 'positive',
-      message: `Sistem bayar berhasil ${wasActive ? 'dinonaktifkan' : 'diaktifkan'}.`,
-      position: 'top',
-    })
+    notifySuccess(`Sistem bayar berhasil ${wasActive ? 'dinonaktifkan' : 'diaktifkan'}.`)
   } catch (error) {
-    $q.notify({
-      type: 'negative',
-      message: error?.response?.data?.message ?? 'Status sistem bayar gagal diperbarui.',
-      position: 'top',
-    })
+    notifyErrorFrom(error, 'Status sistem bayar gagal diperbarui.')
   } finally {
     statusLoading.value = false
   }
@@ -273,16 +264,16 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .sb-page {
-  background: #f5f7fa;
+  background: var(--unik-bg);
 }
 
 .sb-container {
-  padding: 24px 28px 48px;
+  // Jarak halaman diatur kelas global .unik-page-container.
 }
 
 .sb-breadcrumbs {
   margin-bottom: 14px;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.86rem;
   font-weight: 600;
 }
@@ -298,7 +289,7 @@ onMounted(() => {
 
 .sb-header h1 {
   margin: 0;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1.55rem;
   font-weight: 800;
   line-height: 1.2;
@@ -306,26 +297,26 @@ onMounted(() => {
 
 .sb-header p {
   margin: 4px 0 0;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.9rem;
 }
 
 .summary-card,
 .filter-card {
-  border-color: #dce6f0;
+  border-color: var(--unik-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--unik-surface);
 }
 
 .summary-label {
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.8rem;
   font-weight: 600;
 }
 
 .summary-value {
   margin-top: 4px;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1.6rem;
   font-weight: 800;
   line-height: 1.15;
@@ -337,11 +328,5 @@ onMounted(() => {
   height: 46px;
   place-items: center;
   border-radius: 12px;
-}
-
-@media (max-width: 700px) {
-  .sb-container {
-    padding: 16px 14px 36px;
-  }
 }
 </style>

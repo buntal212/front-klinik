@@ -1,6 +1,6 @@
 <template>
   <q-dialog :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)">
-    <q-card class="detail-pegawai-card">
+    <q-card class="detail-pegawai-card unik-form-dialog unik-form-dialog--wide">
       <q-card-section class="row items-center justify-between">
         <div class="text-h6 text-weight-bold text-navy">Detail Pegawai</div>
         <q-btn flat round dense icon="close" v-close-popup />
@@ -13,16 +13,21 @@
       </div>
 
       <q-card-section v-else-if="error" class="q-pa-lg">
-        <q-banner class="bg-red-1 text-negative" rounded>
+        <q-banner class="unik-alert-error" rounded>
           {{ error }}
         </q-banner>
       </q-card-section>
 
-      <q-card-section v-else-if="pegawai" class="detail-pegawai-body q-gutter-lg">
+      <q-card-section v-else-if="pegawai" class="detail-pegawai-body unik-form-body">
         <div class="detail-hero">
           <div class="row items-center q-col-gutter-md">
             <div class="col-auto">
-              <q-avatar size="74px" color="blue-1" text-color="primary" class="detail-avatar">
+              <q-avatar
+                size="74px"
+                color="unik-action-soft"
+                text-color="primary"
+                class="detail-avatar"
+              >
                 <img
                   v-if="pegawai.has_foto && pegawaiStore.photoUrls[pegawai.id]"
                   :src="pegawaiStore.photoUrls[pegawai.id]"
@@ -36,11 +41,11 @@
                 <span class="text-h6 text-weight-bold text-navy">
                   {{ pegawai.nama_lengkap || pegawai.nama }}
                 </span>
-                <q-badge :color="pegawai.is_active ? 'positive' : 'grey-6'">
+                <q-badge :color="pegawai.is_active ? 'positive' : 'unik-text-muted'">
                   {{ pegawai.is_active ? 'Aktif' : 'Nonaktif' }}
                 </q-badge>
               </div>
-              <div class="text-body2 text-grey-7 q-mt-xs">
+              <div class="text-body2 text-unik-text-muted q-mt-xs">
                 Kode: <strong class="text-primary">{{ pegawai.kode_pegawai }}</strong>
                 <span v-if="pegawai.nip"> • NIP: {{ pegawai.nip }}</span>
               </div>
@@ -138,25 +143,25 @@
             <div class="detail-section-title">Informasi Kepegawaian</div>
             <div class="row q-col-gutter-md q-mb-md">
               <div class="col-12 col-sm-3">
-                <div class="text-caption text-grey-7">Status Kepegawaian</div>
+                <div class="text-caption text-unik-text-muted">Status Kepegawaian</div>
                 <div class="text-weight-bold text-navy">
                   {{ pegawai.status_kepegawaian?.nama || '-' }}
                 </div>
               </div>
               <div class="col-12 col-sm-3">
-                <div class="text-caption text-grey-7">Pendidikan</div>
+                <div class="text-caption text-unik-text-muted">Pendidikan</div>
                 <div class="text-weight-bold text-navy">
                   {{ pegawai.pendidikan?.nama || '-' }}
                 </div>
               </div>
               <div class="col-12 col-sm-3">
-                <div class="text-caption text-grey-7">Tanggal Masuk</div>
+                <div class="text-caption text-unik-text-muted">Tanggal Masuk</div>
                 <div class="text-weight-bold text-navy">
                   {{ formatDate(pegawai.tanggal_masuk) || '-' }}
                 </div>
               </div>
               <div class="col-12 col-sm-3">
-                <div class="text-caption text-grey-7">Tanggal Keluar</div>
+                <div class="text-caption text-unik-text-muted">Tanggal Keluar</div>
                 <div class="text-weight-bold text-navy">
                   {{ formatDate(pegawai.tanggal_keluar) || '-' }}
                 </div>
@@ -165,48 +170,54 @@
 
             <div class="row q-col-gutter-md">
               <div class="col-12 col-md-4">
-                <div class="text-caption text-grey-7 q-mb-xs">Profesi</div>
+                <div class="text-caption text-unik-text-muted q-mb-xs">Profesi</div>
                 <div class="row q-gutter-xs">
                   <q-chip
                     v-for="item in pegawai.profesi"
                     :key="item.id"
                     dense
-                    color="teal-1"
-                    text-color="teal-9"
+                    color="unik-positive-soft"
+                    text-color="unik-positive-strong"
                   >
                     {{ item.nama }}
                   </q-chip>
-                  <span v-if="!pegawai.profesi?.length" class="text-caption text-grey-6">-</span>
+                  <span v-if="!pegawai.profesi?.length" class="text-caption text-unik-text-muted"
+                    >-</span
+                  >
                 </div>
               </div>
               <div class="col-12 col-md-4">
-                <div class="text-caption text-grey-7 q-mb-xs">Jabatan</div>
+                <div class="text-caption text-unik-text-muted q-mb-xs">Jabatan</div>
                 <div class="row q-gutter-xs">
                   <q-chip
                     v-for="item in pegawai.jabatan"
                     :key="item.id"
                     dense
-                    color="blue-1"
+                    color="unik-action-soft"
                     text-color="primary"
                   >
                     {{ item.nama }}
                   </q-chip>
-                  <span v-if="!pegawai.jabatan?.length" class="text-caption text-grey-6">-</span>
+                  <span v-if="!pegawai.jabatan?.length" class="text-caption text-unik-text-muted"
+                    >-</span
+                  >
                 </div>
               </div>
               <div class="col-12 col-md-4">
-                <div class="text-caption text-grey-7 q-mb-xs">Unit Kerja</div>
+                <div class="text-caption text-unik-text-muted q-mb-xs">Unit Kerja</div>
                 <div class="row q-gutter-xs">
                   <q-chip
                     v-for="item in pegawai.unit_kerja"
                     :key="item.id"
                     dense
-                    color="grey-2"
-                    text-color="grey-9"
+                    color="unik-neutral-soft"
+                    text-color="unik-text-soft"
                   >
                     {{ item.nama }}
                   </q-chip>
-                  <span v-if="!pegawai.unit_kerja?.length" class="text-caption text-grey-6">-</span>
+                  <span v-if="!pegawai.unit_kerja?.length" class="text-caption text-unik-text-muted"
+                    >-</span
+                  >
                 </div>
               </div>
             </div>
@@ -226,6 +237,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { usePegawaiStore } from '@/stores/master/pegawai'
+import { errorMessage } from '@/utils/notify'
 import DokumenPegawai from './DokumenPegawai.vue'
 
 const props = defineProps({
@@ -270,7 +282,7 @@ async function loadDetail() {
       pegawaiStore.fetchPhotoUrl(pegawai.value.id)
     }
   } catch (err) {
-    error.value = err?.response?.data?.message ?? 'Detail pegawai tidak dapat dimuat.'
+    error.value = errorMessage(err, 'Detail pegawai tidak dapat dimuat.')
   } finally {
     loading.value = false
   }
@@ -289,22 +301,17 @@ watch(
 </script>
 
 <style scoped lang="scss">
-.detail-pegawai-card {
-  width: 100%;
-  max-width: 920px;
-  border-radius: 16px;
-}
-
 .detail-pegawai-body {
+  --unik-form-gap: 24px;
   max-height: 78vh;
   overflow-y: auto;
 }
 
 .detail-hero {
   padding: 16px;
-  border: 1px solid #dce6f0;
+  border: 1px solid var(--unik-border);
   border-radius: 14px;
-  background: #f8fbff;
+  background: var(--unik-surface-hover);
 }
 
 .detail-avatar img {
@@ -315,13 +322,13 @@ watch(
 
 .detail-section-card {
   height: 100%;
-  border-color: #dce6f0;
+  border-color: var(--unik-border);
   border-radius: 12px;
 }
 
 .detail-section-title {
   margin-bottom: 12px;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 0.92rem;
   font-weight: 800;
 }
@@ -334,16 +341,16 @@ watch(
 }
 
 .detail-grid span {
-  color: #64748b;
+  color: var(--unik-text-muted);
 }
 
 .detail-grid strong {
-  color: #102a43;
+  color: var(--unik-text);
   font-weight: 600;
   word-break: break-word;
 }
 
 .text-navy {
-  color: #102a43;
+  color: var(--unik-text);
 }
 </style>

@@ -1,6 +1,6 @@
 <template>
   <q-card flat bordered class="poli-list-card">
-    <q-banner v-if="error" class="bg-red-1 text-negative q-ma-md" rounded>
+    <q-banner v-if="error" class="unik-alert-error q-ma-md" rounded>
       <template #avatar><q-icon name="error_outline" color="negative" /></template>
       {{ error }}
       <template #action>
@@ -14,7 +14,7 @@
     </div>
 
     <div v-else-if="!isLoading && !error && items.length === 0" class="poli-state">
-      <q-icon name="local_hospital" size="46px" color="grey-5" />
+      <q-icon name="local_hospital" size="46px" color="unik-text-faint" />
       <h3>Data poli tidak ditemukan</h3>
       <p>
         {{
@@ -72,7 +72,7 @@
 
             <div class="poli-cell">
               <span class="poli-mobile-label">Kode BPJS: </span>
-              <span :class="poli.kode_bpjs ? 'poli-meta-value' : 'text-grey-5'">
+              <span :class="poli.kode_bpjs ? 'poli-meta-value' : 'text-unik-text-faint'">
                 {{ poli.kode_bpjs || '-' }}
               </span>
             </div>
@@ -81,14 +81,17 @@
               <span class="poli-mobile-label">Kode SATUSEHAT: </span>
               <span
                 class="poli-satusehat"
-                :class="poli.kode_satu_sehat ? 'poli-meta-value' : 'text-grey-5'"
+                :class="poli.kode_satu_sehat ? 'poli-meta-value' : 'text-unik-text-faint'"
               >
                 {{ poli.kode_satu_sehat || '-' }}
               </span>
             </div>
 
             <div class="poli-cell poli-cell--status">
-              <q-badge :color="poli.is_active ? 'positive' : 'grey-6'" class="q-px-sm q-py-xs">
+              <q-badge
+                :color="poli.is_active ? 'positive' : 'unik-text-muted'"
+                class="q-px-sm q-py-xs"
+              >
                 {{ poli.is_active ? 'Aktif' : 'Nonaktif' }}
               </q-badge>
             </div>
@@ -160,9 +163,9 @@ async function onInfiniteLoad(index, done) {
 
 <style scoped lang="scss">
 .poli-list-card {
-  border-color: #dce6f0;
+  border-color: var(--unik-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--unik-surface);
   overflow: hidden;
 }
 
@@ -173,13 +176,13 @@ async function onInfiniteLoad(index, done) {
   justify-items: center;
   padding: 32px 20px;
   text-align: center;
-  color: #64748b;
+  color: var(--unik-text-muted);
   gap: 8px;
 }
 
 .poli-state h3 {
   margin: 6px 0 0;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1.08rem;
   font-weight: 700;
 }
@@ -195,9 +198,9 @@ async function onInfiniteLoad(index, done) {
   grid-template-columns: 0.9fr 2fr 1fr 1.5fr 0.7fr 0.7fr;
   gap: 14px;
   padding: 13px 20px;
-  border-bottom: 1px solid #e4ebf2;
-  background: #f8fafc;
-  color: #52657a;
+  border-bottom: 1px solid var(--unik-border);
+  background: var(--unik-surface-alt);
+  color: var(--unik-text-soft);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -210,12 +213,12 @@ async function onInfiniteLoad(index, done) {
   gap: 14px;
   align-items: center;
   padding: 14px 20px;
-  border-bottom: 1px solid #eef2f6;
+  border-bottom: 1px solid var(--unik-divider);
   transition: background 0.15s ease;
 }
 
 .poli-row:hover {
-  background: #f8fbff;
+  background: var(--unik-surface-hover);
 }
 
 .poli-cell {
@@ -226,22 +229,22 @@ async function onInfiniteLoad(index, done) {
   display: inline-block;
   padding: 4px 10px;
   border-radius: 8px;
-  background: #eaf3fc;
-  color: #195eaa;
+  background: var(--unik-action-soft);
+  color: var(--unik-action);
   font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
 
 .poli-name {
-  color: #102a43;
+  color: var(--unik-text);
   font-weight: 700;
   font-size: 0.95rem;
 }
 
 .poli-description {
   margin-top: 2px;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.8rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -250,13 +253,13 @@ async function onInfiniteLoad(index, done) {
 
 .poli-mobile-label {
   display: none;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.8rem;
   font-weight: 600;
 }
 
 .poli-meta-value {
-  color: #334e68;
+  color: var(--unik-text-soft);
   font-size: 0.86rem;
   font-weight: 600;
 }

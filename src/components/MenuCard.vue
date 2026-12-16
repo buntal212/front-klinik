@@ -42,7 +42,7 @@ const props = defineProps({
   },
   color: {
     type: String,
-    default: '#195eaa',
+    default: 'var(--unik-action)',
   },
   variant: {
     type: String,
@@ -68,7 +68,7 @@ const iconStyle = computed(() => {
 
   return {
     backgroundColor: props.variant === 'module' ? iconColor : `${iconColor}18`,
-    color: props.variant === 'module' ? '#fff' : iconColor,
+    color: props.variant === 'module' ? 'var(--unik-surface)' : iconColor,
   }
 })
 
@@ -93,9 +93,9 @@ const metaText = computed(() => {
 <style scoped lang="scss">
 .menu-card {
   min-height: 156px;
-  border-color: #e1e8f0;
+  border-color: var(--unik-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--unik-surface);
   cursor: pointer;
   transition:
     border-color 0.18s ease,
@@ -104,8 +104,8 @@ const metaText = computed(() => {
 
   &:hover,
   &:focus-visible {
-    border-color: #b6cee8;
-    box-shadow: 0 10px 24px rgba(16, 42, 67, 0.09);
+    border-color: var(--unik-border-strong);
+    box-shadow: 0 10px 24px rgba(var(--unik-text-rgb), 0.09);
     outline: 0;
     transform: translateY(-2px);
   }
@@ -153,9 +153,9 @@ const metaText = computed(() => {
 
   &--module {
     min-height: 145px;
-    border-color: #dfe9f2;
+    border-color: var(--unik-border);
     border-radius: 16px;
-    box-shadow: 0 5px 14px rgba(16, 42, 67, 0.08);
+    box-shadow: 0 5px 14px rgba(var(--unik-text-rgb), 0.08);
 
     .menu-card__content {
       align-items: center;
@@ -172,19 +172,19 @@ const metaText = computed(() => {
     }
 
     h3 {
-      color: #0e1a4a;
+      color: var(--unik-text-strong);
       font-size: 1.45rem;
       font-weight: 800;
       letter-spacing: -0.025em;
     }
     p {
       margin-top: 7px;
-      color: #355274;
+      color: var(--unik-text-soft);
       font-size: 1rem;
       line-height: 1.45;
     }
     .menu-card__arrow {
-      color: #365579;
+      color: var(--unik-text-soft);
     }
     .menu-card__icon :deep(.q-icon) {
       font-size: 47px;
@@ -221,7 +221,7 @@ const metaText = computed(() => {
 
 .menu-card h3 {
   margin: 0;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.35;
@@ -229,14 +229,14 @@ const metaText = computed(() => {
 
 .menu-card__arrow {
   margin-left: auto;
-  color: #8ca0b8;
+  color: var(--unik-text-faint);
 }
 
 .menu-card p {
   display: -webkit-box;
   overflow: hidden;
   margin: 9px 0 0;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.84rem;
   line-height: 1.55;
   -webkit-box-orient: vertical;
@@ -246,7 +246,7 @@ const metaText = computed(() => {
 .menu-card__meta {
   display: inline-block;
   margin-top: 12px;
-  color: #195eaa;
+  color: var(--unik-action);
   font-size: 0.75rem;
   font-weight: 700;
 }

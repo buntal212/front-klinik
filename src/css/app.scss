@@ -1,4 +1,72 @@
-// Global application styles
+// Tema global UNik.
+// Semua halaman dan komponen memakai token --unik-* dan kelas global di file ini.
+// Jangan tulis warna hex atau palet bawaan Quasar (grey-7, blue-1, red-1, dst.) di file .vue.
+// Warna merek dan status ditulis di src/css/quasar.variables.scss; netral dan permukaan di sini.
+// Panduan pemakaian: front-klinik/docs/tema-global.md
+:root {
+  // Latar dan permukaan
+  --unik-bg: #f5f7fa;
+  --unik-surface: #ffffff;
+  --unik-surface-alt: #f8fafc;
+  --unik-surface-hover: #f8fbff;
+
+  // Teks
+  --unik-text: #102a43;
+  --unik-text-strong: #0e1a4a;
+  --unik-text-soft: #334e68;
+  --unik-text-muted: #64748b;
+  --unik-text-faint: #9aaabd;
+
+  // Garis dan pemisah
+  --unik-border: #dce6f0;
+  --unik-border-soft: #e7edf4;
+  --unik-border-strong: #c9def2;
+  --unik-divider: #eef2f6;
+
+  // Warna aksi dan status. Nilai utama mengikuti quasar.variables.scss.
+  --unik-action: #{$primary};
+  --unik-action-strong: #145b96;
+  --unik-action-soft: #eaf3fc;
+  --unik-action-tint: #f2f8ff;
+  --unik-positive-strong: #{$positive};
+  --unik-positive-soft: #e7f8f0;
+  --unik-neutral-soft: #f1f5f9;
+  --unik-info-strong: #{$info};
+  --unik-info-soft: #ecfeff;
+  --unik-warning-strong: #{$warning};
+  --unik-warning-soft: #fef3c7;
+  --unik-negative-strong: #{$negative};
+  --unik-negative-soft: #fdecee;
+
+  // Aksen kategori menu
+  --unik-accent-orange: #ff922b;
+  --unik-accent-purple: #8255df;
+  --unik-accent-purple-soft: #f1ebfd;
+  --unik-accent-purple-strong: #6a3fc4;
+  --unik-accent-green: #25b788;
+  --unik-accent-sky: #1f9ee3;
+
+  // Nilai RGB untuk rgba(). --unik-action-rgb dan --unik-negative-rgb harus sama dengan $primary dan $negative.
+  --unik-text-rgb: 16, 42, 67;
+  --unik-action-rgb: 25, 94, 170;
+  --unik-negative-rgb: 193, 0, 21;
+  --unik-surface-rgb: 255, 255, 255;
+  --unik-shadow-rgb: 6, 27, 50;
+  --unik-wash-rgb: 224, 243, 255;
+
+  // Radius dan jarak halaman
+  --unik-radius: 14px;
+  --unik-radius-lg: 16px;
+  --unik-page-pad-y: 24px;
+  --unik-page-pad-x: 28px;
+  --unik-page-pad-bottom: 48px;
+
+  // Jarak form dan dialog
+  --unik-form-gap: 16px;
+  --unik-dialog-pad-y: 18px;
+  --unik-dialog-pad-x: 24px;
+}
+
 html,
 body,
 #q-app {
@@ -8,7 +76,171 @@ body,
 
 body {
   overflow-x: hidden;
-  background: #f5f7fa;
+  background: var(--unik-bg);
+  color: var(--unik-text);
+}
+
+::selection {
+  background: rgba(var(--unik-action-rgb), 0.18);
+  color: var(--unik-text);
+}
+
+// Kelas warna tema.
+// Bisa dipakai sebagai kelas (text-unik-text-muted, bg-unik-negative-soft) atau
+// sebagai nilai prop warna Quasar: color="unik-action-soft" text-color="primary".
+$unik-theme-colors: (
+  'text',
+  'text-strong',
+  'text-soft',
+  'text-muted',
+  'text-faint',
+  'surface',
+  'surface-alt',
+  'border',
+  'action',
+  'action-strong',
+  'action-soft',
+  'positive-strong',
+  'positive-soft',
+  'neutral-soft',
+  'info-strong',
+  'info-soft',
+  'warning-strong',
+  'warning-soft',
+  'negative-strong',
+  'negative-soft',
+  'accent-purple-soft',
+  'accent-purple-strong'
+);
+
+@each $name in $unik-theme-colors {
+  .text-unik-#{$name} {
+    color: var(--unik-#{$name}) !important;
+  }
+
+  .bg-unik-#{$name} {
+    background: var(--unik-#{$name}) !important;
+  }
+}
+
+// Banner galat seragam untuk form dan daftar.
+.unik-alert-error {
+  border: 1px solid rgba(var(--unik-negative-rgb), 0.16);
+  background: var(--unik-negative-soft) !important;
+  color: var(--unik-negative-strong) !important;
+}
+
+// Kelas global halaman. Pakai bersama kelas halaman yang sudah ada.
+.unik-page {
+  background: var(--unik-bg);
+}
+
+.unik-page-container {
+  padding: var(--unik-page-pad-y) var(--unik-page-pad-x) var(--unik-page-pad-bottom);
+}
+
+.unik-card {
+  border-color: var(--unik-border);
+  border-radius: var(--unik-radius);
+  background: var(--unik-surface);
+}
+
+.unik-page-title {
+  margin: 0;
+  color: var(--unik-text);
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.unik-page-subtitle {
+  margin: 4px 0 0;
+  color: var(--unik-text-muted);
+  font-size: 0.9rem;
+}
+
+.unik-breadcrumbs {
+  margin-bottom: 14px;
+  color: var(--unik-text-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+// Isi form: susunan kolom dengan jarak seragam.
+// Pakai pada q-card-section atau q-tab-panel yang berisi field.
+// Jangan pakai q-gutter-* di wadah form: margin negatifnya menghapus padding
+// dan membuat baris q-col-gutter-* menempel ke tepi kartu.
+.unik-form-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--unik-form-gap);
+  min-width: 0;
+}
+
+// Hilangkan ruang kosong 20px di bawah field bila tidak ada pesan error atau hint.
+.unik-form-body .q-field--with-bottom:not(.q-field--error):has(.q-field__messages:empty),
+.form-grid .q-field--with-bottom:not(.q-field--error):has(.q-field__messages:empty) {
+  padding-bottom: 0;
+}
+
+.unik-form-body
+  .q-field--with-bottom:not(.q-field--error):has(.q-field__messages:empty)
+  .q-field__bottom,
+.form-grid
+  .q-field--with-bottom:not(.q-field--error):has(.q-field__messages:empty)
+  .q-field__bottom {
+  display: none;
+}
+
+.unik-form-hint {
+  color: var(--unik-text-muted);
+  font-size: 0.78rem;
+}
+
+// Ukuran kartu dialog. Pakai kelas ini, jangan tulis max-width langsung di template.
+// :where() menjaga spesifisitas 0 agar tidak menimpa lebar khusus .unik-form-dialog*.
+:where(.q-dialog__inner > .q-card) {
+  max-width: calc(100vw - 32px);
+}
+
+.unik-form-dialog {
+  width: 100%;
+  max-width: min(560px, calc(100vw - 32px));
+  border-radius: var(--unik-radius-lg);
+}
+
+.unik-form-dialog--wide {
+  max-width: min(920px, calc(100vw - 32px));
+}
+
+.unik-confirm-dialog {
+  width: 100%;
+  max-width: min(420px, calc(100vw - 32px));
+  border-radius: var(--unik-radius);
+}
+
+// Jarak dalam dialog: judul, isi form, tab, dan tombol aksi sejajar di kiri dan kanan.
+
+.unik-form-dialog > .q-card__section,
+.unik-form-dialog > form > .q-card__section,
+.unik-form-dialog .q-tab-panel,
+.unik-confirm-dialog > .q-card__section,
+.q-dialog__inner > .q-card form > .q-card__section {
+  padding: var(--unik-dialog-pad-y) var(--unik-dialog-pad-x);
+}
+
+.unik-form-dialog > form > .unik-form-banner {
+  padding-bottom: 0;
+}
+
+.unik-form-dialog .q-card__actions,
+.unik-confirm-dialog > .q-card__actions {
+  gap: 8px;
+  padding: 12px var(--unik-dialog-pad-x) 16px;
+}
+
+.unik-confirm-dialog > .q-card__section + .q-card__section {
+  padding-top: 0;
 }
 
 input:-webkit-autofill,
@@ -17,8 +249,25 @@ input:-webkit-autofill:focus,
 textarea:-webkit-autofill,
 textarea:-webkit-autofill:hover,
 textarea:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px #fff inset;
-  -webkit-text-fill-color: #102a43;
-  caret-color: #102a43;
+  -webkit-box-shadow: 0 0 0 1000px var(--unik-surface) inset;
+  -webkit-text-fill-color: var(--unik-text);
+  caret-color: var(--unik-text);
   transition: background-color 9999s ease-out 0s;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --unik-dialog-pad-y: 14px;
+    --unik-dialog-pad-x: 16px;
+  }
+
+  .unik-page-container {
+    padding: 16px 14px 36px;
+  }
+
+  // Semua kartu dialog tetap punya jarak dari tepi layar.
+  .q-dialog__inner {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
 }

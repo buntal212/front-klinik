@@ -1,6 +1,6 @@
 <template>
   <q-card flat bordered class="sb-list-card">
-    <q-banner v-if="error" class="bg-red-1 text-negative q-ma-md" rounded>
+    <q-banner v-if="error" class="unik-alert-error q-ma-md" rounded>
       <template #avatar><q-icon name="error_outline" color="negative" /></template>
       {{ error }}
       <template #action>
@@ -14,7 +14,7 @@
     </div>
 
     <div v-else-if="!isLoading && !error && items.length === 0" class="sb-state">
-      <q-icon name="payments" size="46px" color="grey-5" />
+      <q-icon name="payments" size="46px" color="unik-text-faint" />
       <h3>Data sistem bayar tidak ditemukan</h3>
       <p>
         {{
@@ -83,13 +83,16 @@
 
             <div class="sb-cell">
               <span class="sb-mobile-label">Kode BPJS: </span>
-              <span :class="item.kode_bpjs ? 'sb-meta-value' : 'text-grey-5'">
+              <span :class="item.kode_bpjs ? 'sb-meta-value' : 'text-unik-text-faint'">
                 {{ item.kode_bpjs || '-' }}
               </span>
             </div>
 
             <div class="sb-cell sb-cell--status">
-              <q-badge :color="item.is_active ? 'positive' : 'grey-6'" class="q-px-sm q-py-xs">
+              <q-badge
+                :color="item.is_active ? 'positive' : 'unik-text-muted'"
+                class="q-px-sm q-py-xs"
+              >
                 {{ item.is_active ? 'Aktif' : 'Nonaktif' }}
               </q-badge>
             </div>
@@ -155,15 +158,15 @@ defineProps({
 const emit = defineEmits(['load-more', 'retry', 'reset-filters', 'create', 'edit', 'toggle-status'])
 
 const jenisBadgeMap = {
-  Mandiri: { bg: 'blue-1', text: 'primary' },
-  Jaminan: { bg: 'teal-1', text: 'teal-9' },
-  Asuransi: { bg: 'purple-1', text: 'purple-9' },
-  Perusahaan: { bg: 'amber-1', text: 'amber-10' },
-  Gratis: { bg: 'green-1', text: 'green-9' },
+  Mandiri: { bg: 'unik-action-soft', text: 'primary' },
+  Jaminan: { bg: 'unik-positive-soft', text: 'unik-positive-strong' },
+  Asuransi: { bg: 'unik-accent-purple-soft', text: 'unik-accent-purple-strong' },
+  Perusahaan: { bg: 'unik-warning-soft', text: 'unik-warning-strong' },
+  Gratis: { bg: 'unik-info-soft', text: 'unik-info-strong' },
 }
 
 function jenisBadge(jenis) {
-  return jenisBadgeMap[jenis] ?? { bg: 'grey-2', text: 'grey-9' }
+  return jenisBadgeMap[jenis] ?? { bg: 'unik-neutral-soft', text: 'unik-text-soft' }
 }
 
 async function onInfiniteLoad(index, done) {
@@ -173,9 +176,9 @@ async function onInfiniteLoad(index, done) {
 
 <style scoped lang="scss">
 .sb-list-card {
-  border-color: #dce6f0;
+  border-color: var(--unik-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--unik-surface);
   overflow: hidden;
 }
 
@@ -186,13 +189,13 @@ async function onInfiniteLoad(index, done) {
   justify-items: center;
   padding: 32px 20px;
   text-align: center;
-  color: #64748b;
+  color: var(--unik-text-muted);
   gap: 8px;
 }
 
 .sb-state h3 {
   margin: 6px 0 0;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1.08rem;
   font-weight: 700;
 }
@@ -208,9 +211,9 @@ async function onInfiniteLoad(index, done) {
   grid-template-columns: 1.1fr 2fr 1fr 1fr 0.7fr 0.7fr;
   gap: 14px;
   padding: 13px 20px;
-  border-bottom: 1px solid #e4ebf2;
-  background: #f8fafc;
-  color: #52657a;
+  border-bottom: 1px solid var(--unik-border);
+  background: var(--unik-surface-alt);
+  color: var(--unik-text-soft);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -223,12 +226,12 @@ async function onInfiniteLoad(index, done) {
   gap: 14px;
   align-items: center;
   padding: 14px 20px;
-  border-bottom: 1px solid #eef2f6;
+  border-bottom: 1px solid var(--unik-divider);
   transition: background 0.15s ease;
 }
 
 .sb-row:hover {
-  background: #f8fbff;
+  background: var(--unik-surface-hover);
 }
 
 .sb-cell {
@@ -239,22 +242,22 @@ async function onInfiniteLoad(index, done) {
   display: inline-block;
   padding: 4px 10px;
   border-radius: 8px;
-  background: #eaf3fc;
-  color: #195eaa;
+  background: var(--unik-action-soft);
+  color: var(--unik-action);
   font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
 
 .sb-name {
-  color: #102a43;
+  color: var(--unik-text);
   font-weight: 700;
   font-size: 0.95rem;
 }
 
 .sb-description {
   margin-top: 2px;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.8rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -263,13 +266,13 @@ async function onInfiniteLoad(index, done) {
 
 .sb-mobile-label {
   display: none;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.8rem;
   font-weight: 600;
 }
 
 .sb-meta-value {
-  color: #334e68;
+  color: var(--unik-text-soft);
   font-size: 0.86rem;
   font-weight: 600;
 }

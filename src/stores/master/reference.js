@@ -1,4 +1,5 @@
 import { api } from '@/boot/axios'
+import { errorMessage } from '@/utils/notify'
 
 export function createReferenceStore(endpoint) {
   return {
@@ -40,7 +41,7 @@ export function createReferenceStore(endpoint) {
             lastPage: data.meta?.last_page ?? 1,
           }
         } catch (error) {
-          this.error = error?.response?.data?.message ?? 'Data belum dapat dimuat.'
+          this.error = errorMessage(error, 'Data belum dapat dimuat.')
         } finally {
           this.isLoading = false
         }

@@ -4,13 +4,13 @@
     persistent
     @update:model-value="$emit('update:modelValue', $event)"
   >
-    <q-card class="form-poli-card">
+    <q-card class="form-poli-card unik-form-dialog">
       <q-card-section class="row items-center justify-between">
         <div>
           <div class="text-h6 text-weight-bold text-navy">
             {{ poliId ? 'Ubah Data Poli' : 'Tambah Poli Baru' }}
           </div>
-          <div class="text-caption text-grey-7">
+          <div class="text-caption text-unik-text-muted">
             {{
               form.kode_poli
                 ? `Kode Poli: ${form.kode_poli}`
@@ -28,8 +28,8 @@
       </div>
 
       <q-form v-else @submit.prevent="submitForm">
-        <q-card-section class="q-gutter-md">
-          <q-banner v-if="formError" class="bg-red-1 text-negative" rounded dense>
+        <q-card-section class="unik-form-body">
+          <q-banner v-if="formError" class="unik-alert-error" rounded dense>
             {{ formError }}
           </q-banner>
 
@@ -112,7 +112,7 @@
 
 <script setup>
 import { reactive, ref, watch } from 'vue'
-import { useQuasar } from 'quasar'
+import { errorMessage, notifySuccess } from '@/utils/notify'
 import { usePoliStore } from '@/stores/master/poli'
 
 const props = defineProps({
@@ -123,7 +123,6 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'saved'])
 
-const $q = useQuasar()
 const poliStore = usePoliStore()
 const loadingDetail = ref(false)
 const formError = ref('')
@@ -171,7 +170,7 @@ watch(
       const detail = await poliStore.fetchDetail(poliId)
       applyDetail(detail)
     } catch (error) {
-      formError.value = error?.response?.data?.message ?? 'Detail poli gagal dimuat.'
+      formError.value = errorMessage(error, 'Detail poli gagal dimuat.')
     } finally {
       loadingDetail.value = false
     }
@@ -186,27 +185,19 @@ async function submitForm() {
     const saved = await poliStore.save({ ...form }, props.poliId, props.filters)
     emit('saved', saved)
     emit('update:modelValue', false)
-    $q.notify({
-      type: 'positive',
-      message: props.poliId ? 'Data poli berhasil diperbarui.' : 'Poli baru berhasil ditambahkan.',
-      position: 'top',
-    })
+    notifySuccess(
+      props.poliId ? 'Data poli berhasil diperbarui.' : 'Poli baru berhasil ditambahkan.',
+    )
   } catch (error) {
     const responseData = error?.response?.data
     fieldErrors.value = responseData?.errors ?? {}
-    formError.value = responseData?.message ?? 'Gagal menyimpan data poli.'
+    formError.value = errorMessage(error, 'Gagal menyimpan data poli.')
   }
 }
 </script>
 
 <style scoped lang="scss">
-.form-poli-card {
-  width: 100%;
-  max-width: 540px;
-  border-radius: 16px;
-}
-
 .text-navy {
-  color: #102a43;
+  color: var(--unik-text);
 }
 </style>

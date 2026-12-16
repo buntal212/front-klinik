@@ -141,7 +141,7 @@
               :key="item.kode"
               :item="item"
               :view-mode="menuStore.viewMode"
-              :color="activeMenu?.warna ?? '#195eaa'"
+              :color="activeMenu?.warna ?? 'var(--unik-action)'"
               @select="handleItemSelect"
             />
           </div>
@@ -168,14 +168,13 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useQuasar } from 'quasar'
+import { notifyInfo, notifyUnavailable } from '@/utils/notify'
 import LauncherHeader from '@/components/LauncherHeader.vue'
 import MenuCard from '@/components/MenuCard.vue'
 import { useAuthStore } from '@/stores/global/auth'
 import { useMenuStore } from '@/stores/global/menu'
 import clinicReception from '@/assets/images/unik-specialist-reception-wall-sign.png'
 
-const $q = useQuasar()
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
@@ -252,14 +251,6 @@ const formattedTime = computed(() =>
   }).format(now.value),
 )
 
-function notifyUnavailable() {
-  $q.notify({
-    message: 'Modul dalam pengembangan',
-    color: 'info',
-    position: 'top',
-  })
-}
-
 function navigateToRoute(targetRoute) {
   if (!targetRoute) {
     notifyUnavailable()
@@ -293,11 +284,7 @@ function handleItemSelect(item) {
 
 async function handleLogout() {
   await authStore.logout()
-  $q.notify({
-    message: 'Anda telah keluar dari sistem.',
-    color: 'info',
-    position: 'top',
-  })
+  notifyInfo('Anda telah keluar dari sistem.')
   await router.replace('/login')
 }
 
@@ -323,7 +310,7 @@ onBeforeUnmount(() => {
 <style scoped lang="scss">
 .launcher-page {
   min-height: 100vh;
-  background: #f5f7fa;
+  background: var(--unik-bg);
 }
 
 .launcher-content {
@@ -342,7 +329,7 @@ onBeforeUnmount(() => {
   gap: 24px;
   padding: 31px 38px;
   border-radius: 18px;
-  color: #fff;
+  color: var(--unik-surface);
   isolation: isolate;
 }
 
@@ -364,9 +351,9 @@ onBeforeUnmount(() => {
   z-index: -1;
   background: linear-gradient(
     90deg,
-    rgba(16, 42, 67, 0.88),
-    rgba(16, 42, 67, 0.58) 52%,
-    rgba(16, 42, 67, 0.2)
+    rgba(var(--unik-text-rgb), 0.88),
+    rgba(var(--unik-text-rgb), 0.58) 52%,
+    rgba(var(--unik-text-rgb), 0.2)
   );
 }
 
@@ -413,15 +400,15 @@ onBeforeUnmount(() => {
 
 .launcher-breadcrumbs {
   margin: 24px 0 17px;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.78rem;
 }
 
 .menu-section {
   padding: 28px;
-  border: 1px solid #e3eaf1;
+  border: 1px solid var(--unik-border);
   border-radius: 18px;
-  background: #fff;
+  background: var(--unik-surface);
 }
 
 .menu-section__heading,
@@ -433,19 +420,19 @@ onBeforeUnmount(() => {
 }
 
 .section-kicker {
-  color: #195eaa;
+  color: var(--unik-action);
 }
 
 .menu-section h2 {
   margin: 0;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: clamp(1.4rem, 2vw, 1.75rem);
   line-height: 1.2;
 }
 
 .menu-section__heading > div > p:last-child {
   margin: 8px 0 0;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.9rem;
 }
 
@@ -467,13 +454,13 @@ onBeforeUnmount(() => {
   flex: 0 0 auto;
   gap: 4px;
   padding: 4px;
-  border: 1px solid #dce5ee;
+  border: 1px solid var(--unik-border);
   border-radius: 9px;
 }
 
 .view-toggle__active {
-  background: #eaf3fc;
-  color: #195eaa;
+  background: var(--unik-action-soft);
+  color: var(--unik-action);
 }
 
 .menu-items {
@@ -492,12 +479,12 @@ onBeforeUnmount(() => {
 .submenu-matches {
   margin-top: 28px;
   padding-top: 24px;
-  border-top: 1px solid #e4ebf2;
+  border-top: 1px solid var(--unik-border);
 }
 
 .submenu-matches__title {
   margin: 0 0 16px;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1rem;
   font-weight: 700;
 }
@@ -508,13 +495,13 @@ onBeforeUnmount(() => {
   place-content: center;
   justify-items: center;
   padding: 30px;
-  color: #64748b;
+  color: var(--unik-text-muted);
   text-align: center;
 }
 
 .menu-state h3 {
   margin: 14px 0 6px;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1.05rem;
 }
 

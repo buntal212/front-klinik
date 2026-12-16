@@ -10,7 +10,7 @@
 
     <q-separator />
 
-    <q-banner v-if="error" class="bg-red-1 text-negative q-ma-md" rounded>
+    <q-banner v-if="error" class="unik-alert-error q-ma-md" rounded>
       <template #avatar><q-icon name="error_outline" color="negative" /></template>
       {{ error }}
       <template #action>
@@ -24,7 +24,7 @@
     </div>
 
     <div v-else-if="!isLoading && !error && items.length === 0" class="wilayah-state">
-      <q-icon name="map" size="46px" color="grey-5" />
+      <q-icon name="map" size="46px" color="unik-text-faint" />
       <h3>Data {{ levelLabel }} tidak ditemukan</h3>
       <p>
         {{
@@ -113,9 +113,9 @@ async function onInfiniteLoad(index, done) {
 
 <style scoped lang="scss">
 .wilayah-list-card {
-  border-color: #dce6f0;
+  border-color: var(--unik-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--unik-surface);
   overflow: hidden;
 }
 
@@ -125,7 +125,7 @@ async function onInfiniteLoad(index, done) {
   justify-content: space-between;
   gap: 12px;
   padding: 12px 20px;
-  color: #52657a;
+  color: var(--unik-text-soft);
   font-size: 0.84rem;
 }
 
@@ -136,13 +136,13 @@ async function onInfiniteLoad(index, done) {
   justify-items: center;
   padding: 32px 20px;
   text-align: center;
-  color: #64748b;
+  color: var(--unik-text-muted);
   gap: 8px;
 }
 
 .wilayah-state h3 {
   margin: 6px 0 0;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1.08rem;
   font-weight: 700;
 }
@@ -158,9 +158,9 @@ async function onInfiniteLoad(index, done) {
   grid-template-columns: var(--grid-cols);
   gap: 14px;
   padding: 13px 20px;
-  border-bottom: 1px solid #e4ebf2;
-  background: #f8fafc;
-  color: #52657a;
+  border-bottom: 1px solid var(--unik-border);
+  background: var(--unik-surface-alt);
+  color: var(--unik-text-soft);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -173,12 +173,12 @@ async function onInfiniteLoad(index, done) {
   gap: 14px;
   align-items: center;
   padding: 13px 20px;
-  border-bottom: 1px solid #eef2f6;
+  border-bottom: 1px solid var(--unik-divider);
   transition: background 0.15s ease;
 }
 
 .wilayah-row:hover {
-  background: #f8fbff;
+  background: var(--unik-surface-hover);
 }
 
 .wilayah-row--clickable {
@@ -195,27 +195,27 @@ async function onInfiniteLoad(index, done) {
   display: inline-block;
   padding: 4px 10px;
   border-radius: 8px;
-  background: #eaf3fc;
-  color: #195eaa;
+  background: var(--unik-action-soft);
+  color: var(--unik-action);
   font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
 
 :deep(.wilayah-name) {
-  color: #102a43;
+  color: var(--unik-text);
   font-weight: 700;
   font-size: 0.94rem;
 }
 
 :deep(.wilayah-parent) {
-  color: #486581;
+  color: var(--unik-text-soft);
   font-size: 0.86rem;
 }
 
 :deep(.wilayah-mobile-label) {
   display: none;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.8rem;
   font-weight: 600;
 }

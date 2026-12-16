@@ -1,6 +1,6 @@
 <template>
   <q-page class="master-ref-page">
-    <div class="master-ref-container">
+    <div class="master-ref-container unik-page-container">
       <q-breadcrumbs class="master-ref-breadcrumbs" active-color="primary">
         <q-breadcrumbs-el label="Beranda" icon="home" to="/" />
         <q-breadcrumbs-el label="Master" to="/menu/master" />
@@ -52,7 +52,7 @@
 
         <q-separator />
 
-        <q-banner v-if="store.error" class="bg-red-1 text-negative q-ma-md" rounded>
+        <q-banner v-if="store.error" class="unik-alert-error q-ma-md" rounded>
           <template #avatar><q-icon name="error_outline" color="negative" /></template>
           {{ store.error }}
           <template #action>
@@ -78,8 +78,10 @@
           <template #body-cell-pegawais_count="props">
             <q-td :props="props">
               <q-badge
-                :color="(props.row.pegawais_count ?? 0) > 0 ? 'blue-1' : 'grey-2'"
-                :text-color="(props.row.pegawais_count ?? 0) > 0 ? 'primary' : 'grey-7'"
+                :color="
+                  (props.row.pegawais_count ?? 0) > 0 ? 'unik-action-soft' : 'unik-neutral-soft'
+                "
+                :text-color="(props.row.pegawais_count ?? 0) > 0 ? 'primary' : 'unik-text-muted'"
                 class="q-px-sm q-py-xs"
               >
                 {{ props.row.pegawais_count ?? 0 }} pegawai
@@ -89,7 +91,10 @@
 
           <template #body-cell-is_active="props">
             <q-td :props="props">
-              <q-badge :color="props.row.is_active ? 'positive' : 'grey-6'" class="q-px-sm q-py-xs">
+              <q-badge
+                :color="props.row.is_active ? 'positive' : 'unik-text-muted'"
+                class="q-px-sm q-py-xs"
+              >
                 {{ props.row.is_active ? 'Aktif' : 'Nonaktif' }}
               </q-badge>
             </q-td>
@@ -141,8 +146,8 @@
           </template>
 
           <template #no-data>
-            <div class="full-width column flex-center q-pa-xl text-grey-7">
-              <q-icon name="inbox" size="42px" color="grey-5" class="q-mb-sm" />
+            <div class="full-width column flex-center q-pa-xl text-unik-text-muted">
+              <q-icon name="inbox" size="42px" color="unik-text-faint" class="q-mb-sm" />
               <div class="text-subtitle2">Belum ada data {{ shortTitle.toLowerCase() }}.</div>
               <div class="text-caption q-mt-xs">
                 Klik tombol "Tambah {{ shortTitle }}" untuk menambahkan data baru.
@@ -154,7 +159,7 @@
         <q-separator v-if="store.pagination.lastPage > 1" />
         <div
           v-if="store.pagination.lastPage > 1"
-          class="row items-center justify-between q-pa-md text-caption text-grey-7"
+          class="row items-center justify-between q-pa-md text-caption text-unik-text-muted"
         >
           <span>Total {{ store.pagination.total }} data</span>
           <q-pagination
@@ -171,7 +176,7 @@
     </div>
 
     <q-dialog v-model="dialog" persistent>
-      <q-card style="width: 100%; max-width: 440px; border-radius: 14px">
+      <q-card class="unik-form-dialog">
         <q-card-section class="row items-center justify-between">
           <div class="text-h6 text-weight-bold">
             {{ form.id ? 'Ubah' : 'Tambah' }} {{ shortTitle }}
@@ -182,8 +187,8 @@
         <q-separator />
 
         <q-form @submit.prevent="save">
-          <q-card-section class="q-gutter-md">
-            <q-banner v-if="formError" class="bg-red-1 text-negative" rounded dense>
+          <q-card-section class="unik-form-body">
+            <q-banner v-if="formError" class="unik-alert-error" rounded dense>
               {{ formError }}
             </q-banner>
 
@@ -226,9 +231,11 @@
     </q-dialog>
 
     <q-dialog v-model="confirmDialog.open">
-      <q-card style="width: 100%; max-width: 400px; border-radius: 14px">
+      <q-card class="unik-confirm-dialog">
         <q-card-section class="text-h6 text-weight-bold">{{ confirmDialog.title }}</q-card-section>
-        <q-card-section class="text-body2 text-grey-8">{{ confirmDialog.message }}</q-card-section>
+        <q-card-section class="text-body2 text-unik-text-soft">{{
+          confirmDialog.message
+        }}</q-card-section>
         <q-card-actions align="right" class="q-pa-md">
           <q-btn flat no-caps label="Batal" v-close-popup />
           <q-btn
@@ -247,7 +254,7 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useQuasar } from 'quasar'
+import { errorMessage, notifyErrorFrom, notifySuccess } from '@/utils/notify'
 
 const props = defineProps({
   title: { type: String, required: true },
@@ -255,7 +262,6 @@ const props = defineProps({
   store: { type: Object, required: true },
 })
 
-const $q = useQuasar()
 const search = ref('')
 const statusFilter = ref(null)
 const dialog = ref(false)
@@ -326,15 +332,11 @@ async function save() {
   try {
     await props.store.save({ ...form }, currentParams())
     dialog.value = false
-    $q.notify({
-      type: 'positive',
-      message: `${shortTitle.value} berhasil disimpan.`,
-      position: 'top',
-    })
+    notifySuccess(`${shortTitle.value} berhasil disimpan.`)
   } catch (error) {
     const responseData = error?.response?.data
     fieldErrors.value = responseData?.errors ?? {}
-    formError.value = responseData?.message ?? 'Gagal menyimpan data.'
+    formError.value = errorMessage(error, 'Gagal menyimpan data.')
   }
 }
 
@@ -350,11 +352,9 @@ function confirmToggleStatus(item) {
   confirmDialog.actionLabel = willDeactivate ? 'Nonaktifkan' : 'Aktifkan'
   confirmDialog.handler = async () => {
     await props.store.toggleStatus(item, currentParams())
-    $q.notify({
-      type: 'positive',
-      message: `${shortTitle.value} berhasil ${willDeactivate ? 'dinonaktifkan' : 'diaktifkan'}.`,
-      position: 'top',
-    })
+    notifySuccess(
+      `${shortTitle.value} berhasil ${willDeactivate ? 'dinonaktifkan' : 'diaktifkan'}.`,
+    )
   }
   confirmDialog.open = true
 }
@@ -366,11 +366,7 @@ function confirmDelete(item) {
   confirmDialog.actionLabel = 'Hapus'
   confirmDialog.handler = async () => {
     await props.store.remove(item, currentParams())
-    $q.notify({
-      type: 'positive',
-      message: `${shortTitle.value} berhasil dihapus.`,
-      position: 'top',
-    })
+    notifySuccess(`${shortTitle.value} berhasil dihapus.`)
   }
   confirmDialog.open = true
 }
@@ -382,11 +378,7 @@ async function executeConfirm() {
     await confirmDialog.handler()
     confirmDialog.open = false
   } catch (error) {
-    $q.notify({
-      type: 'negative',
-      message: error?.response?.data?.message ?? 'Aksi gagal diproses.',
-      position: 'top',
-    })
+    notifyErrorFrom(error, 'Aksi gagal diproses.')
   } finally {
     confirmLoading.value = false
   }
@@ -397,16 +389,16 @@ onMounted(() => loadPage(1))
 
 <style scoped lang="scss">
 .master-ref-page {
-  background: #f5f7fa;
+  background: var(--unik-bg);
 }
 
 .master-ref-container {
-  padding: 24px 28px 44px;
+  // Jarak halaman diatur kelas global .unik-page-container.
 }
 
 .master-ref-breadcrumbs {
   margin-bottom: 14px;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.86rem;
   font-weight: 600;
 }
@@ -422,7 +414,7 @@ onMounted(() => loadPage(1))
 
 .master-ref-header h1 {
   margin: 0;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1.55rem;
   font-weight: 800;
   line-height: 1.2;
@@ -430,14 +422,14 @@ onMounted(() => loadPage(1))
 
 .master-ref-header p {
   margin: 4px 0 0;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.9rem;
 }
 
 .master-ref-card {
-  border-color: #dce6f0;
+  border-color: var(--unik-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--unik-surface);
 }
 
 .master-ref-toolbar {
@@ -458,8 +450,10 @@ onMounted(() => loadPage(1))
 }
 
 @media (max-width: 700px) {
-  .master-ref-container {
-    padding: 16px 14px 32px;
+  .master-ref-search {
+    min-width: 0;
+    flex-basis: 100%;
+    max-width: none;
   }
 
   .master-ref-status {

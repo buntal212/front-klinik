@@ -22,7 +22,7 @@
       <div class="wilayah-parent">
         <span class="wilayah-mobile-label">Wilayah Induk: </span>
         <span>{{ item.kecamatan?.nama || item.kecamatan_kode }}</span>
-        <span v-if="item.kecamatan?.kabupaten?.nama" class="text-grey-6">
+        <span v-if="item.kecamatan?.kabupaten?.nama" class="text-unik-text-muted">
           • {{ item.kecamatan.kabupaten.nama }}
         </span>
       </div>

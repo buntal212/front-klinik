@@ -1,6 +1,6 @@
 <template>
   <q-page class="poli-page">
-    <div class="poli-container">
+    <div class="poli-container unik-page-container">
       <q-breadcrumbs class="poli-breadcrumbs" active-color="primary">
         <q-breadcrumbs-el label="Beranda" icon="home" to="/" />
         <q-breadcrumbs-el label="Master" to="/menu/master" />
@@ -92,11 +92,11 @@
     />
 
     <q-dialog v-model="statusDialog.open">
-      <q-card style="width: 100%; max-width: 400px; border-radius: 14px">
+      <q-card class="unik-confirm-dialog">
         <q-card-section class="text-h6 text-weight-bold">
           {{ statusDialog.poli?.is_active ? 'Nonaktifkan Poli' : 'Aktifkan Poli' }}
         </q-card-section>
-        <q-card-section class="text-body2 text-grey-8">
+        <q-card-section class="text-body2 text-unik-text-soft">
           {{
             statusDialog.poli?.is_active
               ? `Yakin ingin menonaktifkan "${statusDialog.poli?.nama_poli}" (${statusDialog.poli?.kode_poli})?`
@@ -121,12 +121,11 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useQuasar } from 'quasar'
+import { notifyErrorFrom, notifySuccess } from '@/utils/notify'
 import { usePoliStore } from '@/stores/master/poli'
 import ListPoli from './comp/ListPoli.vue'
 import FormPoli from './comp/FormPoli.vue'
 
-const $q = useQuasar()
 const poliStore = usePoliStore()
 
 const filters = reactive({
@@ -161,22 +160,22 @@ const summaryCards = computed(() => [
     label: 'Total Poli',
     value: poliStore.summary?.total,
     icon: 'local_hospital',
-    bg: '#eaf3fc',
-    color: '#195eaa',
+    bg: 'var(--unik-action-soft)',
+    color: 'var(--unik-action)',
   },
   {
     label: 'Poli Aktif',
     value: poliStore.summary?.aktif,
     icon: 'check_circle',
-    bg: '#e7f8f0',
-    color: '#0f766e',
+    bg: 'var(--unik-positive-soft)',
+    color: 'var(--unik-positive-strong)',
   },
   {
     label: 'Poli Nonaktif',
     value: poliStore.summary?.nonaktif,
     icon: 'block',
-    bg: '#f1f5f9',
-    color: '#64748b',
+    bg: 'var(--unik-neutral-soft)',
+    color: 'var(--unik-text-muted)',
   },
 ])
 
@@ -219,17 +218,9 @@ async function confirmToggleStatus() {
     const wasActive = statusDialog.poli.is_active
     await poliStore.toggleStatus(statusDialog.poli, cleanFilters.value)
     statusDialog.open = false
-    $q.notify({
-      type: 'positive',
-      message: `Poli berhasil ${wasActive ? 'dinonaktifkan' : 'diaktifkan'}.`,
-      position: 'top',
-    })
+    notifySuccess(`Poli berhasil ${wasActive ? 'dinonaktifkan' : 'diaktifkan'}.`)
   } catch (error) {
-    $q.notify({
-      type: 'negative',
-      message: error?.response?.data?.message ?? 'Status poli gagal diperbarui.',
-      position: 'top',
-    })
+    notifyErrorFrom(error, 'Status poli gagal diperbarui.')
   } finally {
     statusLoading.value = false
   }
@@ -247,16 +238,16 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .poli-page {
-  background: #f5f7fa;
+  background: var(--unik-bg);
 }
 
 .poli-container {
-  padding: 24px 28px 48px;
+  // Jarak halaman diatur kelas global .unik-page-container.
 }
 
 .poli-breadcrumbs {
   margin-bottom: 14px;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.86rem;
   font-weight: 600;
 }
@@ -272,7 +263,7 @@ onMounted(() => {
 
 .poli-header h1 {
   margin: 0;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1.55rem;
   font-weight: 800;
   line-height: 1.2;
@@ -280,26 +271,26 @@ onMounted(() => {
 
 .poli-header p {
   margin: 4px 0 0;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.9rem;
 }
 
 .summary-card,
 .filter-card {
-  border-color: #dce6f0;
+  border-color: var(--unik-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--unik-surface);
 }
 
 .summary-label {
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.8rem;
   font-weight: 600;
 }
 
 .summary-value {
   margin-top: 4px;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1.6rem;
   font-weight: 800;
   line-height: 1.15;
@@ -311,11 +302,5 @@ onMounted(() => {
   height: 46px;
   place-items: center;
   border-radius: 12px;
-}
-
-@media (max-width: 700px) {
-  .poli-container {
-    padding: 16px 14px 36px;
-  }
 }
 </style>

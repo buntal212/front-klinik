@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { api } from '@/boot/axios'
+import { errorMessage } from '@/utils/notify'
 
 function buildPegawaiFormData(payload, isUpdate = false) {
   const formData = new FormData()
@@ -100,7 +101,7 @@ export const usePegawaiStore = defineStore('master-pegawai', {
         this.hasMore = Boolean(data.links?.next) || currentPage < lastPage
         this.totalItems = data.meta?.total ?? this.items.length
       } catch (error) {
-        this.error = error?.response?.data?.message ?? 'Data pegawai belum dapat dimuat.'
+        this.error = errorMessage(error, 'Data pegawai belum dapat dimuat.')
       } finally {
         this.isLoading = false
         this.isLoadingMore = false

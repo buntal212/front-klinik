@@ -1,6 +1,6 @@
 <template>
   <q-page class="pegawai-page">
-    <div class="pegawai-container">
+    <div class="pegawai-container unik-page-container">
       <q-breadcrumbs class="pegawai-breadcrumbs" active-color="primary">
         <q-breadcrumbs-el label="Beranda" icon="home" to="/" />
         <q-breadcrumbs-el label="Master" to="/menu/master" />
@@ -154,11 +154,11 @@
     />
 
     <q-dialog v-model="statusDialog.open">
-      <q-card style="width: 100%; max-width: 400px; border-radius: 14px">
+      <q-card class="unik-confirm-dialog">
         <q-card-section class="text-h6 text-weight-bold">
           {{ statusDialog.pegawai?.is_active ? 'Nonaktifkan Pegawai' : 'Aktifkan Pegawai' }}
         </q-card-section>
-        <q-card-section class="text-body2 text-grey-8">
+        <q-card-section class="text-body2 text-unik-text-soft">
           {{
             statusDialog.pegawai?.is_active
               ? `Yakin ingin menonaktifkan "${statusDialog.pegawai?.nama}"? Riwayat data dan dokumen tetap tersimpan.`
@@ -183,7 +183,7 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useQuasar } from 'quasar'
+import { notifyErrorFrom, notifySuccess } from '@/utils/notify'
 import { usePegawaiStore } from '@/stores/master/pegawai'
 import { useProfesiStore } from '@/stores/master/profesi'
 import { useJabatanStore } from '@/stores/master/jabatan'
@@ -194,7 +194,6 @@ import ListPegawai from './comp/ListPegawai.vue'
 import FormPegawai from './comp/FormPegawai.vue'
 import DetailPegawai from './comp/DetailPegawai.vue'
 
-const $q = useQuasar()
 const pegawaiStore = usePegawaiStore()
 const profesiStore = useProfesiStore()
 const jabatanStore = useJabatanStore()
@@ -250,29 +249,29 @@ const summaryCards = computed(() => [
     label: 'Total Pegawai',
     value: pegawaiStore.summary?.total,
     icon: 'groups',
-    bg: '#eaf3fc',
-    color: '#195eaa',
+    bg: 'var(--unik-action-soft)',
+    color: 'var(--unik-action)',
   },
   {
     label: 'Pegawai Aktif',
     value: pegawaiStore.summary?.aktif,
     icon: 'verified_user',
-    bg: '#e7f8f0',
-    color: '#0f766e',
+    bg: 'var(--unik-positive-soft)',
+    color: 'var(--unik-positive-strong)',
   },
   {
     label: 'Pegawai Nonaktif',
     value: pegawaiStore.summary?.nonaktif,
     icon: 'person_off',
-    bg: '#f1f5f9',
-    color: '#64748b',
+    bg: 'var(--unik-neutral-soft)',
+    color: 'var(--unik-text-muted)',
   },
   {
     label: 'Tenaga Kesehatan',
     value: pegawaiStore.summary?.tenaga_kesehatan,
     icon: 'medical_services',
-    bg: '#ecfeff',
-    color: '#0891b2',
+    bg: 'var(--unik-info-soft)',
+    color: 'var(--unik-info-strong)',
   },
 ])
 
@@ -328,17 +327,9 @@ async function confirmToggleStatus() {
     const wasActive = statusDialog.pegawai.is_active
     await pegawaiStore.toggleStatus(statusDialog.pegawai, cleanFilters.value)
     statusDialog.open = false
-    $q.notify({
-      type: 'positive',
-      message: `Pegawai berhasil ${wasActive ? 'dinonaktifkan' : 'diaktifkan'}.`,
-      position: 'top',
-    })
+    notifySuccess(`Pegawai berhasil ${wasActive ? 'dinonaktifkan' : 'diaktifkan'}.`)
   } catch (err) {
-    $q.notify({
-      type: 'negative',
-      message: err?.response?.data?.message ?? 'Status pegawai gagal diperbarui.',
-      position: 'top',
-    })
+    notifyErrorFrom(err, 'Status pegawai gagal diperbarui.')
   } finally {
     statusLoading.value = false
   }
@@ -367,16 +358,16 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .pegawai-page {
-  background: #f5f7fa;
+  background: var(--unik-bg);
 }
 
 .pegawai-container {
-  padding: 24px 28px 48px;
+  // Jarak halaman diatur kelas global .unik-page-container.
 }
 
 .pegawai-breadcrumbs {
   margin-bottom: 14px;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.86rem;
   font-weight: 600;
 }
@@ -392,7 +383,7 @@ onMounted(() => {
 
 .pegawai-header h1 {
   margin: 0;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1.55rem;
   font-weight: 800;
   line-height: 1.2;
@@ -400,26 +391,26 @@ onMounted(() => {
 
 .pegawai-header p {
   margin: 4px 0 0;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.9rem;
 }
 
 .summary-card,
 .filter-card {
-  border-color: #dce6f0;
+  border-color: var(--unik-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--unik-surface);
 }
 
 .summary-label {
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.8rem;
   font-weight: 600;
 }
 
 .summary-value {
   margin-top: 4px;
-  color: #102a43;
+  color: var(--unik-text);
   font-size: 1.6rem;
   font-weight: 800;
   line-height: 1.15;
@@ -431,11 +422,5 @@ onMounted(() => {
   height: 46px;
   place-items: center;
   border-radius: 12px;
-}
-
-@media (max-width: 700px) {
-  .pegawai-container {
-    padding: 16px 14px 36px;
-  }
 }
 </style>

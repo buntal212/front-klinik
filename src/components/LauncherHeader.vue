@@ -91,8 +91,8 @@ const userInitial = computed(() => (props.user?.name ?? 'U').charAt(0).toUpperCa
   position: sticky;
   z-index: 10;
   top: 0;
-  border-bottom: 1px solid #e4ebf2;
-  background: #fff;
+  border-bottom: 1px solid var(--unik-border);
+  background: var(--unik-surface);
 }
 
 .launcher-header__inner {
@@ -125,13 +125,13 @@ const userInitial = computed(() => (props.user?.name ?? 'U').charAt(0).toUpperCa
 
 .launcher-nav :deep(.q-btn) {
   height: 70px;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.88rem;
   font-weight: 600;
 }
 
 .launcher-nav .launcher-nav__active {
-  color: #195eaa;
+  color: var(--unik-action);
 }
 
 .launcher-nav .launcher-nav__active::after {
@@ -141,7 +141,7 @@ const userInitial = computed(() => (props.user?.name ?? 'U').charAt(0).toUpperCa
   left: 12px;
   height: 3px;
   border-radius: 3px 3px 0 0;
-  background: #195eaa;
+  background: var(--unik-action);
   content: '';
 }
 
@@ -161,20 +161,20 @@ const userInitial = computed(() => (props.user?.name ?? 'U').charAt(0).toUpperCa
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.78rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .clinic-identity .q-icon {
-  color: #195eaa;
+  color: var(--unik-action);
 }
 
 .profile-button {
   gap: 8px;
   padding: 4px 2px 4px 7px;
-  color: #102a43;
+  color: var(--unik-text);
 }
 
 .profile-button__copy {
@@ -196,7 +196,7 @@ const userInitial = computed(() => (props.user?.name ?? 'U').charAt(0).toUpperCa
 
 .profile-button__copy small {
   margin-top: 2px;
-  color: #64748b;
+  color: var(--unik-text-muted);
   font-size: 0.67rem;
 }
 

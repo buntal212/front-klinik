@@ -4,13 +4,13 @@
     persistent
     @update:model-value="$emit('update:modelValue', $event)"
   >
-    <q-card class="form-pegawai-card">
+    <q-card class="form-pegawai-card unik-form-dialog unik-form-dialog--wide">
       <q-card-section class="row items-center justify-between">
         <div>
           <div class="text-h6 text-weight-bold text-navy">
             {{ activePegawaiId ? 'Ubah Data Pegawai' : 'Tambah Pegawai Baru' }}
           </div>
-          <div class="text-caption text-grey-7">
+          <div class="text-caption text-unik-text-muted">
             {{
               form.kode_pegawai
                 ? `Kode Pegawai: ${form.kode_pegawai}`
@@ -29,7 +29,7 @@
         align="left"
         active-color="primary"
         indicator-color="primary"
-        class="bg-grey-1 text-grey-8 q-px-md"
+        class="bg-unik-surface-alt text-unik-text-soft q-px-md"
       >
         <q-tab name="identitas" icon="person" label="1. Identitas" no-caps />
         <q-tab name="kontak" icon="contact_mail" label="2. Kontak & Alamat" no-caps />
@@ -44,17 +44,22 @@
       </div>
 
       <q-form v-else @submit.prevent="submitForm(false)">
-        <q-card-section v-if="formError" class="q-pb-none">
-          <q-banner class="bg-red-1 text-negative" rounded dense>
+        <q-card-section v-if="formError" class="unik-form-banner">
+          <q-banner class="unik-alert-error" rounded dense>
             {{ formError }}
           </q-banner>
         </q-card-section>
 
         <q-tab-panels v-model="activeTab" animated keep-alive class="form-pegawai-panels">
-          <q-tab-panel name="identitas" class="q-gutter-md">
+          <q-tab-panel name="identitas" class="unik-form-body">
             <div class="row items-center q-col-gutter-md">
               <div class="col-auto">
-                <q-avatar size="78px" color="blue-1" text-color="primary" class="avatar-preview">
+                <q-avatar
+                  size="78px"
+                  color="unik-action-soft"
+                  text-color="primary"
+                  class="avatar-preview"
+                >
                   <img v-if="previewPhotoUrl" :src="previewPhotoUrl" alt="Foto Pegawai" />
                   <q-icon v-else name="person" size="38px" />
                 </q-avatar>
@@ -175,11 +180,10 @@
                 />
               </div>
               <div class="col-12 col-sm-4">
-                <q-input
+                <DateInput
                   v-model="form.tanggal_lahir"
-                  outlined
                   dense
-                  type="date"
+                  clearable
                   label="Tanggal Lahir"
                   :error="Boolean(fieldErrors.tanggal_lahir)"
                   :error-message="fieldErrors.tanggal_lahir?.[0]"
@@ -215,7 +219,7 @@
             </div>
           </q-tab-panel>
 
-          <q-tab-panel name="kontak" class="q-gutter-md">
+          <q-tab-panel name="kontak" class="unik-form-body">
             <div class="row q-col-gutter-md">
               <div class="col-12 col-sm-6">
                 <q-input
@@ -306,7 +310,7 @@
             </div>
           </q-tab-panel>
 
-          <q-tab-panel name="kepegawaian" class="q-gutter-md">
+          <q-tab-panel name="kepegawaian" class="unik-form-body">
             <div class="row q-col-gutter-md">
               <div class="col-12 col-sm-6">
                 <q-select
@@ -344,22 +348,20 @@
 
             <div class="row q-col-gutter-md">
               <div class="col-12 col-sm-6">
-                <q-input
+                <DateInput
                   v-model="form.tanggal_masuk"
-                  outlined
                   dense
-                  type="date"
+                  clearable
                   label="Tanggal Masuk"
                   :error="Boolean(fieldErrors.tanggal_masuk)"
                   :error-message="fieldErrors.tanggal_masuk?.[0]"
                 />
               </div>
               <div class="col-12 col-sm-6">
-                <q-input
+                <DateInput
                   v-model="form.tanggal_keluar"
-                  outlined
                   dense
-                  type="date"
+                  clearable
                   label="Tanggal Keluar"
                   :error="Boolean(fieldErrors.tanggal_keluar)"
                   :error-message="fieldErrors.tanggal_keluar?.[0]"
@@ -429,7 +431,7 @@
               <div class="text-subtitle2 text-weight-bold text-navy q-mt-sm">
                 Simpan data pegawai terlebih dahulu
               </div>
-              <div class="text-caption text-grey-7 q-mb-md">
+              <div class="text-caption text-unik-text-muted q-mb-md">
                 Setelah data identitas/kepegawaian tersimpan dan memperoleh Kode Pegawai, Anda dapat
                 langsung menambahkan STR, SIP, dan dokumen lainnya di tab ini.
               </div>
@@ -449,7 +451,7 @@
         <q-separator />
 
         <q-card-actions align="between" class="q-pa-md">
-          <div class="text-caption text-grey-6">Kolom bertanda (*) wajib diisi.</div>
+          <div class="text-caption text-unik-text-muted">Kolom bertanda (*) wajib diisi.</div>
           <div class="row q-gutter-sm">
             <q-btn flat no-caps label="Tutup" v-close-popup />
             <q-btn
@@ -470,7 +472,8 @@
 
 <script setup>
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
-import { useQuasar } from 'quasar'
+import DateInput from '@/components/DateInput.vue'
+import { errorMessage, notifyError, notifySuccess } from '@/utils/notify'
 import { usePegawaiStore } from '@/stores/master/pegawai'
 import DokumenPegawai from './DokumenPegawai.vue'
 
@@ -487,7 +490,6 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'saved', 'dokumen-changed'])
 
-const $q = useQuasar()
 const pegawaiStore = usePegawaiStore()
 
 const activeTab = ref('identitas')
@@ -572,11 +574,7 @@ function clearPhoto() {
 }
 
 function onPhotoRejected() {
-  $q.notify({
-    type: 'negative',
-    message: 'Foto harus berupa JPG/PNG/WEBP dengan ukuran maksimal 2 MB.',
-    position: 'top',
-  })
+  notifyError('Foto harus berupa JPG/PNG/WEBP dengan ukuran maksimal 2 MB.')
 }
 
 function populateForm(data) {
@@ -674,11 +672,7 @@ async function submitForm(continueToDocuments = false) {
       pegawaiStore.fetchPhotoUrl(saved.id, true)
     }
 
-    $q.notify({
-      type: 'positive',
-      message: 'Data pegawai berhasil disimpan.',
-      position: 'top',
-    })
+    notifySuccess('Data pegawai berhasil disimpan.')
 
     emit('saved', saved)
 
@@ -690,7 +684,7 @@ async function submitForm(continueToDocuments = false) {
   } catch (err) {
     const responseData = err?.response?.data
     fieldErrors.value = responseData?.errors ?? {}
-    formError.value = responseData?.message ?? 'Gagal menyimpan data pegawai.'
+    formError.value = errorMessage(err, 'Gagal menyimpan data pegawai.')
     switchToErrorTab(fieldErrors.value)
   }
 }
@@ -719,7 +713,7 @@ async function initModal() {
       pegawaiStore.fetchPhotoUrl(detail.id)
     }
   } catch (err) {
-    formError.value = err?.response?.data?.message ?? 'Gagal memuat data pegawai.'
+    formError.value = errorMessage(err, 'Gagal memuat data pegawai.')
   } finally {
     loadingDetail.value = false
   }
@@ -738,19 +732,13 @@ onBeforeUnmount(() => revokeLocalPreview())
 </script>
 
 <style scoped lang="scss">
-.form-pegawai-card {
-  width: 100%;
-  max-width: 900px;
-  border-radius: 16px;
-}
-
 .form-pegawai-panels {
   max-height: 62vh;
   overflow-y: auto;
 }
 
 .text-navy {
-  color: #102a43;
+  color: var(--unik-text);
 }
 
 .avatar-preview img {
@@ -763,9 +751,9 @@ onBeforeUnmount(() => revokeLocalPreview())
   display: grid;
   place-items: center;
   padding: 36px 20px;
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed var(--unik-border-strong);
   border-radius: 12px;
-  background: #f8fafc;
+  background: var(--unik-surface-alt);
   text-align: center;
 }
 </style>

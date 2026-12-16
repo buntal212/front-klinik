@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { api } from '@/boot/axios'
+import { errorMessage } from '@/utils/notify'
 
 export const SISTEM_BAYAR_JENIS_OPTIONS = ['Mandiri', 'Jaminan', 'Asuransi', 'Perusahaan', 'Gratis']
 
@@ -70,7 +71,7 @@ export const useSistemBayarStore = defineStore('master-sistem-bayar', {
         this.hasMore = Boolean(data.links?.next) || currentPage < lastPage
         this.totalItems = data.meta?.total ?? this.items.length
       } catch (error) {
-        this.error = error?.response?.data?.message ?? 'Data sistem bayar belum dapat dimuat.'
+        this.error = errorMessage(error, 'Data sistem bayar belum dapat dimuat.')
       } finally {
         this.isLoading = false
         this.isLoadingMore = false

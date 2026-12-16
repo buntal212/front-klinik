@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { api } from '@/boot/axios'
+import { errorMessage } from '@/utils/notify'
 
 const viewModeStorageKey = 'unik_menu_view_mode'
 
@@ -115,7 +116,7 @@ export const useMenuStore = defineStore('menu', {
           this.error =
             error?.response?.status === 401
               ? 'Sesi login telah berakhir. Silakan masuk kembali.'
-              : (error?.response?.data?.message ?? 'Terjadi gangguan saat memuat menu.')
+              : errorMessage(error, 'Terjadi gangguan saat memuat menu.')
 
           return []
         } finally {
