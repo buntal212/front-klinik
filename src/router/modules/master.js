@@ -49,6 +49,26 @@ const masterRoutes = [
         name: 'master-daerah',
         component: () => import('@/pages/master/daerah/IndexPage.vue'),
       },
+      {
+        path: 'diagnosa',
+        name: 'master-diagnosa',
+        component: () => import('@/pages/master/diagnosa/IndexPage.vue'),
+      },
+      {
+        path: 'tindakan',
+        name: 'master-tindakan',
+        component: () => import('@/pages/master/tindakan/IndexPage.vue'),
+      },
+      {
+        path: 'obat',
+        name: 'master-obat',
+        component: () => import('@/pages/master/obat/IndexPage.vue'),
+      },
+      {
+        path: 'tarif',
+        name: 'master-tarif',
+        component: () => import('@/pages/master/tarif/IndexPage.vue'),
+      },
     ],
   },
 ]
