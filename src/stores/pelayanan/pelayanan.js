@@ -19,8 +19,9 @@ export const usePelayananStore = defineStore('pelayanan', {
 
   actions: {
     async fetchVisits(params = {}) {
-      if (params.reset) {
-        if (this.isLoading) return
+      const isReset = params.reset === true || params.reset === undefined && this.items.length === 0
+      if (isReset) {
+        if (this.isLoading && this.items.length > 0) return
         this.isLoading = true
         this.nextPage = 1
       } else {
@@ -39,13 +40,19 @@ export const usePelayananStore = defineStore('pelayanan', {
           params: {
             ...cleanParams,
             per_page: 15,
-            page: params.reset ? 1 : (this.nextPage || 1),
+            page: isReset ? 1 : (this.nextPage || 1),
           },
         })
 
-        const incoming = data.data ?? []
+        // Normalize payload: support {data:[...], meta} and bare array.
+        const raw = data?.data
+        const incoming = Array.isArray(raw)
+          ? raw
+          : Array.isArray(data)
+            ? data
+            : []
 
-        if (params.reset) {
+        if (isReset) {
           this.items = incoming
         } else {
           const existingIds = new Set(this.items.map((item) => item.id))
@@ -53,15 +60,15 @@ export const usePelayananStore = defineStore('pelayanan', {
           this.items = [...this.items, ...uniqueIncoming]
         }
 
-        if (data.summary) {
+        if (data?.summary) {
           this.summary = data.summary
         }
 
-        const meta = data.meta ?? {}
+        const meta = data?.meta ?? {}
         const currentPage = meta.current_page ?? 1
         const lastPage = meta.last_page ?? 1
         this.nextPage = currentPage + 1
-        this.hasMore = Boolean(data.links?.next) || currentPage < lastPage
+        this.hasMore = Boolean(data?.links?.next) || currentPage < lastPage
         this.pagination = {
           page: currentPage,
           lastPage,
