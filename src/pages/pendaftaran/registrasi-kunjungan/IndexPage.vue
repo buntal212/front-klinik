@@ -280,15 +280,16 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue'
 import { errorMessage, notifyError, notifyErrorFrom } from '@/utils/notify'
 import { useRegistrasiKunjunganStore } from '@/stores/pendaftaran/registrasiKunjungan'
 import { ageLabel as formatAge } from '@/utils/age'
-import RegionSearchSelect from '@/components/RegionSearchSelect.vue'
-import PatientSearchStep from './comp/PatientSearchStep.vue'
-import PatientIdentityForm from './comp/PatientIdentityForm.vue'
-import VisitDetailsForm from './comp/VisitDetailsForm.vue'
-import RegistrationReview from './comp/RegistrationReview.vue'
+
+const RegionSearchSelect = defineAsyncComponent(() => import('@/components/RegionSearchSelect.vue'))
+const PatientSearchStep = defineAsyncComponent(() => import('./comp/PatientSearchStep.vue'))
+const PatientIdentityForm = defineAsyncComponent(() => import('./comp/PatientIdentityForm.vue'))
+const VisitDetailsForm = defineAsyncComponent(() => import('./comp/VisitDetailsForm.vue'))
+const RegistrationReview = defineAsyncComponent(() => import('./comp/RegistrationReview.vue'))
 
 const store = useRegistrasiKunjunganStore()
 

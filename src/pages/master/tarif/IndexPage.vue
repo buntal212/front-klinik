@@ -132,11 +132,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue'
 import { notifyErrorFrom, notifySuccess } from '@/utils/notify'
 import { useTarifStore } from '@/stores/master/tarif'
-import ListTarif from './comp/ListTarif.vue'
-import FormTarif from './comp/FormTarif.vue'
+
+const ListTarif = defineAsyncComponent(() => import('./comp/ListTarif.vue'))
+const FormTarif = defineAsyncComponent(() => import('./comp/FormTarif.vue'))
 
 const store = useTarifStore()
 

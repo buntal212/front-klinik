@@ -292,10 +292,11 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref, watch } from 'vue'
-import DateInput from '@/components/DateInput.vue'
+import { defineAsyncComponent, onMounted, reactive, ref, watch } from 'vue'
 import { errorMessage, notifyError, notifyErrorFrom, notifySuccess } from '@/utils/notify'
 import { usePegawaiStore } from '@/stores/master/pegawai'
+
+const DateInput = defineAsyncComponent(() => import('@/components/DateInput.vue'))
 
 const props = defineProps({
   pegawaiId: { type: Number, required: true },

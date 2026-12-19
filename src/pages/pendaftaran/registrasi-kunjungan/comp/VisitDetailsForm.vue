@@ -120,9 +120,10 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import DateInput from '@/components/DateInput.vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { ageLabel } from '@/utils/age'
+
+const DateInput = defineAsyncComponent(() => import('@/components/DateInput.vue'))
 
 const props = defineProps({
   visit: { type: Object, required: true },

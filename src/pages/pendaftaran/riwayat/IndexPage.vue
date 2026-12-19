@@ -300,11 +300,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
-import DateInput from '@/components/DateInput.vue'
+import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue'
 import { useRegistrasiKunjunganStore } from '@/stores/pendaftaran/registrasiKunjungan'
 import { useRiwayatPendaftaranStore } from '@/stores/pendaftaran/riwayatPendaftaran'
 import { errorMessage } from '@/utils/notify'
+
+const DateInput = defineAsyncComponent(() => import('@/components/DateInput.vue'))
 
 const store = useRiwayatPendaftaranStore()
 const registrationStore = useRegistrasiKunjunganStore()

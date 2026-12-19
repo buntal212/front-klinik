@@ -82,9 +82,10 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
-import DateInput from '@/components/DateInput.vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import { notifyError } from '@/utils/notify'
+
+const DateInput = defineAsyncComponent(() => import('@/components/DateInput.vue'))
 
 const props = defineProps({
   identity: { type: Object, required: true },

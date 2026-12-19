@@ -41,7 +41,9 @@
 </template>
 
 <script setup>
-import WilayahListCard from './WilayahListCard.vue'
+import { defineAsyncComponent } from 'vue'
+
+const WilayahListCard = defineAsyncComponent(() => import('./WilayahListCard.vue'))
 
 defineProps({
   items: { type: Array, default: () => [] },

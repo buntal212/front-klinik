@@ -207,12 +207,13 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue'
 import { useDaerahStore } from '@/stores/master/daerah'
-import ListProvinsi from './comp/ListProvinsi.vue'
-import ListKabupaten from './comp/ListKabupaten.vue'
-import ListKecamatan from './comp/ListKecamatan.vue'
-import ListKelurahan from './comp/ListKelurahan.vue'
+
+const ListProvinsi = defineAsyncComponent(() => import('./comp/ListProvinsi.vue'))
+const ListKabupaten = defineAsyncComponent(() => import('./comp/ListKabupaten.vue'))
+const ListKecamatan = defineAsyncComponent(() => import('./comp/ListKecamatan.vue'))
+const ListKelurahan = defineAsyncComponent(() => import('./comp/ListKelurahan.vue'))
 
 const daerahStore = useDaerahStore()
 const activeTab = ref('provinsi')

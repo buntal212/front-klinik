@@ -1,6 +1,8 @@
 <template><MasterReferencePage title="Master Status Kepegawaian" :store="store" /></template>
 <script setup>
-import MasterReferencePage from '@/components/MasterReferencePage.vue'
+import { defineAsyncComponent } from 'vue'
 import { useStatusKepegawaianStore } from '@/stores/master/statuskepegawaian'
+
+const MasterReferencePage = defineAsyncComponent(() => import('@/components/MasterReferencePage.vue'))
 const store = useStatusKepegawaianStore()
 </script>

@@ -471,11 +471,12 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
-import DateInput from '@/components/DateInput.vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { errorMessage, notifyError, notifySuccess } from '@/utils/notify'
 import { usePegawaiStore } from '@/stores/master/pegawai'
-import DokumenPegawai from './DokumenPegawai.vue'
+
+const DateInput = defineAsyncComponent(() => import('@/components/DateInput.vue'))
+const DokumenPegawai = defineAsyncComponent(() => import('./DokumenPegawai.vue'))
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },

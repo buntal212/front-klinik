@@ -131,11 +131,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue'
 import { notifyErrorFrom, notifySuccess } from '@/utils/notify'
 import { useTindakanStore } from '@/stores/master/tindakan'
-import ListTindakan from './comp/ListTindakan.vue'
-import FormTindakan from './comp/FormTindakan.vue'
+
+const ListTindakan = defineAsyncComponent(() => import('./comp/ListTindakan.vue'))
+const FormTindakan = defineAsyncComponent(() => import('./comp/FormTindakan.vue'))
 
 const store = useTindakanStore()
 

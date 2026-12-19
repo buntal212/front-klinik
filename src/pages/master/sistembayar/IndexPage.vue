@@ -136,11 +136,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue'
 import { notifyErrorFrom, notifySuccess } from '@/utils/notify'
 import { SISTEM_BAYAR_JENIS_OPTIONS, useSistemBayarStore } from '@/stores/master/sistembayar'
-import ListSistemBayar from './comp/ListSistemBayar.vue'
-import FormSistemBayar from './comp/FormSistemBayar.vue'
+
+const ListSistemBayar = defineAsyncComponent(() => import('./comp/ListSistemBayar.vue'))
+const FormSistemBayar = defineAsyncComponent(() => import('./comp/FormSistemBayar.vue'))
 
 const sistemBayarStore = useSistemBayarStore()
 

@@ -132,11 +132,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue'
 import { notifyErrorFrom, notifySuccess } from '@/utils/notify'
 import { useObatStore } from '@/stores/master/obat'
-import ListObat from './comp/ListObat.vue'
-import FormObat from './comp/FormObat.vue'
+
+const ListObat = defineAsyncComponent(() => import('./comp/ListObat.vue'))
+const FormObat = defineAsyncComponent(() => import('./comp/FormObat.vue'))
 
 const store = useObatStore()
 

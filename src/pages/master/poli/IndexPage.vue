@@ -120,11 +120,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue'
 import { notifyErrorFrom, notifySuccess } from '@/utils/notify'
 import { usePoliStore } from '@/stores/master/poli'
-import ListPoli from './comp/ListPoli.vue'
-import FormPoli from './comp/FormPoli.vue'
+
+const ListPoli = defineAsyncComponent(() => import('./comp/ListPoli.vue'))
+const FormPoli = defineAsyncComponent(() => import('./comp/FormPoli.vue'))
 
 const poliStore = usePoliStore()
 

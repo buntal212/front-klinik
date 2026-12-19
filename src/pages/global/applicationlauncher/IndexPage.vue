@@ -166,14 +166,15 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { notifyInfo, notifyUnavailable } from '@/utils/notify'
-import LauncherHeader from '@/components/LauncherHeader.vue'
-import MenuCard from '@/components/MenuCard.vue'
 import { useAuthStore } from '@/stores/global/auth'
 import { useMenuStore } from '@/stores/global/menu'
 import clinicReception from '@/assets/images/unik-specialist-reception-wall-sign.png'
+
+const LauncherHeader = defineAsyncComponent(() => import('@/components/LauncherHeader.vue'))
+const MenuCard = defineAsyncComponent(() => import('@/components/MenuCard.vue'))
 
 const route = useRoute()
 const router = useRouter()

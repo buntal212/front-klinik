@@ -56,12 +56,13 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, defineAsyncComponent, onMounted } from 'vue'
 import { notifyUnavailable } from '@/utils/notify'
 import { useRoute, useRouter } from 'vue-router'
-import MenuCard from '@/components/MenuCard.vue'
-import receptionImage from '@/assets/images/unik-specialist-reception-wall-sign.png'
 import { useMenuStore } from '@/stores/global/menu'
+import receptionImage from '@/assets/images/unik-specialist-reception-wall-sign.png'
+
+const MenuCard = defineAsyncComponent(() => import('@/components/MenuCard.vue'))
 
 const route = useRoute()
 const router = useRouter()

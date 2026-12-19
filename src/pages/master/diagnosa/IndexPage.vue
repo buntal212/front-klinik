@@ -131,11 +131,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue'
 import { notifyErrorFrom, notifySuccess } from '@/utils/notify'
 import { useDiagnosaStore } from '@/stores/master/diagnosa'
-import ListDiagnosa from './comp/ListDiagnosa.vue'
-import FormDiagnosa from './comp/FormDiagnosa.vue'
+
+const ListDiagnosa = defineAsyncComponent(() => import('./comp/ListDiagnosa.vue'))
+const FormDiagnosa = defineAsyncComponent(() => import('./comp/FormDiagnosa.vue'))
 
 const store = useDiagnosaStore()
 

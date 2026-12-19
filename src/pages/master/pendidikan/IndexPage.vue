@@ -1,6 +1,8 @@
 <template><MasterReferencePage title="Master Pendidikan" :store="store" /></template>
 <script setup>
-import MasterReferencePage from '@/components/MasterReferencePage.vue'
+import { defineAsyncComponent } from 'vue'
 import { usePendidikanStore } from '@/stores/master/pendidikan'
+
+const MasterReferencePage = defineAsyncComponent(() => import('@/components/MasterReferencePage.vue'))
 const store = usePendidikanStore()
 </script>

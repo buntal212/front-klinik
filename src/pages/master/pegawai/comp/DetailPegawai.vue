@@ -235,10 +235,11 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { defineAsyncComponent, ref, watch } from 'vue'
 import { usePegawaiStore } from '@/stores/master/pegawai'
 import { errorMessage } from '@/utils/notify'
-import DokumenPegawai from './DokumenPegawai.vue'
+
+const DokumenPegawai = defineAsyncComponent(() => import('./DokumenPegawai.vue'))
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },

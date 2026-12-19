@@ -182,7 +182,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue'
 import { notifyErrorFrom, notifySuccess } from '@/utils/notify'
 import { usePegawaiStore } from '@/stores/master/pegawai'
 import { useProfesiStore } from '@/stores/master/profesi'
@@ -190,9 +190,10 @@ import { useJabatanStore } from '@/stores/master/jabatan'
 import { useUnitKerjaStore } from '@/stores/master/unitkerja'
 import { useStatusKepegawaianStore } from '@/stores/master/statuskepegawaian'
 import { usePendidikanStore } from '@/stores/master/pendidikan'
-import ListPegawai from './comp/ListPegawai.vue'
-import FormPegawai from './comp/FormPegawai.vue'
-import DetailPegawai from './comp/DetailPegawai.vue'
+
+const ListPegawai = defineAsyncComponent(() => import('./comp/ListPegawai.vue'))
+const FormPegawai = defineAsyncComponent(() => import('./comp/FormPegawai.vue'))
+const DetailPegawai = defineAsyncComponent(() => import('./comp/DetailPegawai.vue'))
 
 const pegawaiStore = usePegawaiStore()
 const profesiStore = useProfesiStore()
