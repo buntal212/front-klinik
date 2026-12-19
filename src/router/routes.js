@@ -1,6 +1,7 @@
 import launcherRoutes from './modules/launcher.js'
 import masterRoutes from './modules/master.js'
 import pendaftaranRoutes from './modules/pendaftaran.js'
+import pelayananRoutes from './modules/pelayanan.js'
 
 const globalRoutes = [
   {
@@ -10,4 +11,4 @@ const globalRoutes = [
   },
 ]
 
-export default [...launcherRoutes, ...masterRoutes, ...pendaftaranRoutes, ...globalRoutes]
+export default [...launcherRoutes, ...masterRoutes, ...pendaftaranRoutes, ...pelayananRoutes, ...globalRoutes]
