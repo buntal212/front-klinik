@@ -33,8 +33,8 @@
       </div>
 
       <q-card flat bordered class="unik-card q-mb-md">
-        <q-card-section class="row q-col-gutter-md items-center">
-          <div class="col-12 col-md-4">
+        <q-card-section class="row q-col-gutter-md items-center filter-row">
+          <div class="col-12 col-md-6">
             <q-input
               v-model.trim="filters.search"
               outlined
@@ -42,12 +42,12 @@
               clearable
               debounce="300"
               label="Cari No. Kunjungan, No. RM, atau nama"
-              @update:model-value="loadPage(1)"
+              @update:model-value="loadPage"
             >
               <template #prepend><q-icon name="search" /></template>
             </q-input>
           </div>
-          <div class="col-12 col-sm-6 col-md-2">
+          <div class="col-12 col-sm-6 col-xl-2">
             <DateInput
               v-model="filters.visit_date_from"
               dense
@@ -56,7 +56,7 @@
               @update:model-value="loadPage(1)"
             />
           </div>
-          <div class="col-12 col-sm-6 col-md-2">
+          <div class="col-12 col-sm-6 col-xl-2">
             <DateInput
               v-model="filters.visit_date_to"
               dense
@@ -65,7 +65,7 @@
               @update:model-value="loadPage(1)"
             />
           </div>
-          <div class="col-12 col-sm-6 col-md-2">
+          <div class="col-12 col-sm-6 col-xl-2">
             <q-select
               v-model="filters.poli_id"
               outlined
@@ -80,7 +80,7 @@
               @update:model-value="loadPage(1)"
             />
           </div>
-          <div class="col-12 col-sm-6 col-md-2">
+          <div class="col-12 col-sm-6 col-xl-2">
             <q-select
               v-model="filters.encounter_status"
               outlined
@@ -101,618 +101,290 @@
           <template #avatar><q-icon name="error_outline" color="negative" /></template>
           {{ store.error }}
           <template #action>
-            <q-btn flat no-caps color="negative" label="Coba Lagi" @click="loadPage()" />
+            <q-btn flat no-caps color="negative" label="Coba Lagi" @click="loadPage(1)" />
           </template>
         </q-banner>
 
-        <q-table
-          flat
-          row-key="id"
-          :rows="store.items"
-          :columns="columns"
-          :loading="store.isLoading"
-          :pagination="store.pagination"
-          hide-pagination
-          :rows-per-page-options="[0]"
+        <q-infinite-scroll
+          :offset="140"
+          :disable="!store.hasMore || store.isLoading || store.isLoadingMore"
+          @load="onInfiniteLoad"
         >
-          <template #body-cell-visit_number="props">
-            <q-td :props="props">
-              <div class="text-weight-bold text-primary">{{ props.row.visit_number }}</div>
-              <div class="text-caption text-unik-text-muted">
-                {{ formatDate(props.row.visit_date) }} · {{ props.row.registration_time }}
+          <template #loading>
+            <div class="row justify-center q-pa-md">
+              <q-spinner-dots color="primary" size="32px" />
+            </div>
+          </template>
+
+          <div v-if="store.isInitialLoad" class="q-pa-xl text-center">
+            <q-spinner color="primary" size="38px" />
+            <p>Memuat daftar kunjungan...</p>
+          </div>
+
+          <div v-else-if="store.items.length === 0 && !store.error" class="q-pa-xl text-center">
+            <q-icon name="search_off" size="42px" color="unik-text-faint" class="q-mb-sm" />
+            <div class="text-subtitle2">Belum ada kunjungan pelayanan ditemukan.</div>
+            <div class="text-caption q-mt-xs">Coba hapus filter atau kata kunci pencarian.</div>
+          </div>
+
+          <div v-else-if="store.items.length > 0" class="visit-grid q-pa-md">
+            <div
+              v-for="visit in store.items"
+              :key="visit.id"
+              class="visit-card q-card q-shadow-small unik-card"
+              @click="openDetail(visit)"
+            >
+              <div class="visit-card-head">
+                <div class="visit-no">{{ visit.visit_number }}</div>
+                <q-badge :color="statusColor(visit.encounter_status)" class="visit-status">
+                  {{ statusLabel(visit.encounter_status) }}
+                </q-badge>
               </div>
-            </q-td>
-          </template>
 
-          <template #body-cell-patient="props">
-            <q-td :props="props">
-              <div class="text-weight-bold text-unik-text">{{ props.row.patient_name }}</div>
-              <div class="text-caption text-unik-text-muted">
-                RM {{ props.row.medical_record_number || '—' }} · {{ props.row.age_label || '—' }}
+              <div class="visit-patient">
+                <q-icon name="person" size="18px" color="primary" class="visit-patient-icon" />
+                <div class="visit-patient-text">
+                  <div class="visit-patient-name">
+                    {{ visit.patient_full_name || 'Pasien tidak diketahui' }}
+                  </div>
+                  <div class="visit-patient-meta">
+                    RM {{ visit.medical_record_number || '—' }} · {{ visit.age_label || '—' }}
+                  </div>
+                </div>
               </div>
-            </q-td>
-          </template>
 
-          <template #body-cell-poli="props">
-            <q-td :props="props">
-              <div class="text-weight-medium">{{ props.row.poli?.nama_poli || '—' }}</div>
-              <div class="text-caption text-unik-text-muted">
-                {{ props.row.practitioner?.name || '—' }}
+              <div class="visit-meta">
+                <div class="row q-gutter-x-sm items-center">
+                  <q-icon name="event" size="16px" color="unik-text-faint" />
+                  <span class="visit-meta-text">
+                    {{ formatDate(visit.visit_date) }} · {{ visit.registration_time }}
+                  </span>
+                </div>
+                <div class="row q-gutter-x-sm items-center q-mt-xs">
+                  <q-icon name="location_on" size="16px" color="unik-text-faint" />
+                  <span class="visit-meta-text">{{
+                    visit.poli?.nama_poli || 'Poli tidak diketahui'
+                  }}</span>
+                </div>
               </div>
-            </q-td>
-          </template>
 
-          <template #body-cell-payer="props">
-            <q-td :props="props">
-              <div>{{ props.row.payer?.nama_sistem_bayar || '—' }}</div>
-              <div class="text-caption text-unik-text-muted">
-                {{ props.row.payer?.jenis || '' }}
-              </div>
-            </q-td>
-          </template>
-
-          <template #body-cell-encounter_status="props">
-            <q-td :props="props">
-              <q-badge
-                :color="statusColor(props.row.encounter_status)"
-                class="q-px-sm q-py-xs"
-              >
-                {{ statusLabel(props.row.encounter_status) }}
-              </q-badge>
-            </q-td>
-          </template>
-
-          <template #body-cell-actions="props">
-            <q-td :props="props">
               <q-btn
                 flat
                 round
                 dense
-                color="primary"
-                icon="visibility"
-                aria-label="Detail kunjungan"
-                @click="openDetail(props.row)"
-              >
-                <q-tooltip>Lihat Detail</q-tooltip>
-              </q-btn>
-              <q-btn
-                flat
-                round
-                dense
+                size="sm"
                 color="primary"
                 icon="medical_services"
                 aria-label="Pemeriksaan"
-                @click="openExamination(props.row)"
+                @click.stop="openExamination(visit)"
               >
                 <q-tooltip>Pemeriksaan</q-tooltip>
               </q-btn>
-            </q-td>
-          </template>
-
-          <template #no-data>
-            <div class="full-width column flex-center q-pa-xl text-unik-text-muted">
-              <q-icon name="medical_services" size="42px" color="unik-text-faint" class="q-mb-sm" />
-              <div class="text-subtitle2">Belum ada kunjungan pelayanan ditemukan.</div>
-              <div class="text-caption q-mt-xs">
-                Sesuaikan filter pencarian.
-              </div>
             </div>
-          </template>
-        </q-table>
-
-        <q-separator v-if="store.pagination.lastPage > 1" />
-        <div
-          v-if="store.pagination.lastPage > 1"
-          class="row items-center justify-between q-pa-md text-caption text-unik-text-muted"
-        >
-          <span>Total {{ store.pagination.total }} kunjungan</span>
-          <q-pagination
-            :model-value="store.pagination.page"
-            :max="store.pagination.lastPage"
-            :max-pages="6"
-            boundary-numbers
-            direction-links
-            color="primary"
-            @update:model-value="loadPage"
-          />
-        </div>
+          </div>
+        </q-infinite-scroll>
       </q-card>
 
-    <q-dialog v-model="detailOpen">
-      <q-card class="unik-form-dialog unik-form-dialog--wide">
-        <q-card-section class="row items-center justify-between">
-          <div>
-            <div class="text-h6 text-weight-bold text-unik-text">Detail Kunjungan</div>
-            <div v-if="detailData" class="text-caption text-unik-text-muted">
-              {{ detailData.visit_number }} · {{ formatDate(detailData.visit_date) }}
-              {{ detailData.registration_time }}
-            </div>
-          </div>
-          <q-btn flat round dense icon="close" v-close-popup />
-        </q-card-section>
+      <div
+        v-if="store.pagination.total > 0"
+        class="row items-center justify-between q-pa-md text-caption text-unik-text-muted"
+      >
+        <span>Total {{ store.pagination.total }} kunjungan</span>
+      </div>
 
-        <q-separator />
-
-        <div v-if="detailLoading" class="row justify-center q-pa-xl">
-          <q-spinner color="primary" size="36px" />
-        </div>
-
-        <q-card-section v-else-if="detailError">
-          <q-banner class="unik-alert-error" rounded>{{ detailError }}</q-banner>
-        </q-card-section>
-
-        <q-card-section v-else-if="detailData" class="detail-body unik-form-body">
-          <div class="row q-col-gutter-md">
-            <div class="col-12 col-md-6">
-              <q-card flat bordered class="unik-card detail-section">
-                <q-card-section>
-                  <div class="detail-title">Layanan & Penjamin</div>
-                  <dl class="detail-grid">
-                    <dt>Poli Tujuan</dt>
-                    <dd>{{ detailData.poli?.nama_poli || '—' }}</dd>
-                    <dt>Dokter</dt>
-                    <dd>{{ detailData.practitioner?.name || '—' }}</dd>
-                    <dt>Jenis Kunjungan</dt>
-                    <dd>{{ visitTypeLabel(detailData.visit_type) }}</dd>
-                    <dt>Cara Kunjungan</dt>
-                    <dd>{{ visitMethodLabel(detailData.visit_method) }}</dd>
-                    <dt>Penjamin</dt>
-                    <dd>{{ detailData.payer?.nama_sistem_bayar || '—' }}</dd>
-                    <dt>No. Kartu</dt>
-                    <dd>{{ detailData.insurance_number || '—' }}</dd>
-                    <dt>No. Rujukan</dt>
-                    <dd>{{ detailData.referral_number || '—' }}</dd>
-                  </dl>
-                </q-card-section>
-              </q-card>
-            </div>
-            <div class="col-12 col-md-6">
-              <q-card flat bordered class="unik-card detail-section">
-                <q-card-section>
-                  <div class="detail-title">Snapshot Pasien Saat Kunjungan</div>
-                  <dl class="detail-grid">
-                    <dt>No. RM</dt>
-                    <dd>{{ detailData.medical_record_number || '—' }}</dd>
-                    <dt>Nama</dt>
-                    <dd>{{ detailData.patient_name }}</dd>
-                    <dt>NIK</dt>
-                    <dd>{{ detailData.patient_nik_masked || '—' }}</dd>
-                    <dt>Umur Kunjungan</dt>
-                    <dd>{{ detailData.age_label || '—' }}</dd>
-                    <dt>Telepon</dt>
-                    <dd>{{ detailData.patient_phone || '—' }}</dd>
-                    <dt>Alamat</dt>
-                    <dd>{{ detailData.patient_address || '—' }}</dd>
-                    <dt>Keluhan Awal</dt>
-                    <dd>{{ detailData.chief_complaint || '—' }}</dd>
-                  </dl>
-                </q-card-section>
-              </q-card>
-            </div>
-          </div>
-
-          <div class="row q-col-gutter-md q-mt-md">
-            <div class="col-12">
-              <q-card flat bordered class="unik-card detail-section">
-                <q-card-section>
-                  <div class="detail-title">Pemeriksaan</div>
-                  <div v-if="!detailData.examination" class="text-unik-text-muted">
-                    Belum ada data pemeriksaan.
-                  </div>
-                  <div v-else class="examination-detail">
-                    <div class="examination-row">
-                      <div class="examination-label">Tanda Vital</div>
-                      <div class="examination-value">
-                        <span v-if="detailData.examination.vital_signs?.systolic">
-                          TD: {{ detailData.examination.vital_signs.systolic }}/{{ detailData.examination.vital_signs.diastolic }}
-                          mmHg
-                        </span>
-                        <span v-if="detailData.examination.vital_signs?.heart_rate" class="q-ml-md">
-                          Nadi: {{ detailData.examination.vital_signs.heart_rate }}x/menit
-                        </span>
-                        <span v-if="detailData.examination.vital_signs?.temperature" class="q-ml-md">
-                          Suhu: {{ detailData.examination.vital_signs.temperature }}°C
-                        </span>
-                        <span v-if="detailData.examination.vital_signs?.respiratory_rate" class="q-ml-md">
-                          RR: {{ detailData.examination.vital_signs.respiratory_rate }}x/menit
-                        </span>
-                        <span v-if="detailData.examination.vital_signs?.spo2" class="q-ml-md">
-                          SpO2: {{ detailData.examination.vital_signs.spo2 }}%
-                        </span>
-                        <span v-if="detailData.examination.vital_signs?.weight" class="q-ml-md">
-                          BB: {{ detailData.examination.vital_signs.weight }} kg
-                        </span>
-                        <span v-if="detailData.examination.vital_signs?.height" class="q-ml-md">
-                          TB: {{ detailData.examination.vital_signs.height }} cm
-                        </span>
-                      </div>
-                    </div>
-                    <div class="examination-row">
-                      <div class="examination-label">Subjektif</div>
-                      <div class="examination-value">{{ detailData.examination.subjective || '—' }}</div>
-                    </div>
-                    <div class="examination-row">
-                      <div class="examination-label">Objektif</div>
-                      <div class="examination-value">{{ detailData.examination.objective || '—' }}</div>
-                    </div>
-                    <div class="examination-row">
-                      <div class="examination-label">Asesmen</div>
-                      <div class="examination-value">{{ detailData.examination.assessment || '—' }}</div>
-                    </div>
-                    <div class="examination-row">
-                      <div class="examination-label">Rencana</div>
-                      <div class="examination-value">{{ detailData.examination.plan || '—' }}</div>
-                    </div>
-                  </div>
-                </q-card-section>
-              </q-card>
-            </div>
-          </div>
-
-          <div class="row q-col-gutter-md q-mt-md">
-            <div class="col-12 col-md-6">
-              <q-card flat bordered class="unik-card detail-section">
-                <q-card-section>
-                  <div class="detail-title">Diagnosis</div>
-                  <div v-if="!detailData.diagnoses?.length" class="text-unik-text-muted">
-                    Belum ada diagnosis.
-                  </div>
-                  <q-list v-else dense bordered separator>
-                    <q-item v-for="diag in detailData.diagnoses" :key="diag.id">
-                      <q-item-section>
-                        <q-item-label class="text-weight-bold">
-                          {{ diag.diagnosa?.kode || '' }} - {{ diag.diagnosa?.nama_id || '' }}
-                        </q-item-label>
-                        <q-item-label caption>Jenis: {{ diagnosisTypeLabel(diag.jenis) }}</q-item-label>
-                        <q-item-label caption v-if="diag.catatan">{{ diag.catatan }}</q-item-label>
-                      </q-item-section>
-                    </q-item>
-                  </q-list>
-                </q-card-section>
-              </q-card>
-            </div>
-            <div class="col-12 col-md-6">
-              <q-card flat bordered class="unik-card detail-section">
-                <q-card-section>
-                  <div class="detail-title">Prosedur / Tindakan</div>
-                  <div v-if="!detailData.procedures?.length" class="text-unik-text-muted">
-                    Belum ada prosedur.
-                  </div>
-                  <q-list v-else dense bordered separator>
-                    <q-item v-for="proc in detailData.procedures" :key="proc.id">
-                      <q-item-section>
-                        <q-item-label class="text-weight-bold">
-                          {{ proc.tindakan?.kode || '' }} - {{ proc.tindakan?.nama_id || '' }}
-                        </q-item-label>
-                        <q-item-label caption>
-                          Jumlah: {{ proc.jumlah }} · Harga: {{ formatCurrency(proc.harga) }}
-                        </q-item-label>
-                        <q-item-label caption v-if="proc.tarif_id">
-                          Tarif: {{ proc.tarif?.nama_tarif || '' }}
-                        </q-item-label>
-                      </q-item-section>
-                    </q-item>
-                  </q-list>
-                </q-card-section>
-              </q-card>
-            </div>
-          </div>
-
-          <div class="row q-col-gutter-md q-mt-md">
-            <div class="col-12">
-              <q-card flat bordered class="unik-card detail-section">
-                <q-card-section>
-                  <div class="detail-title">Resep Obat</div>
-                  <div v-if="!detailData.prescriptions?.length" class="text-unik-text-muted">
-                    Belum ada resep obat.
-                  </div>
-                  <q-list v-else dense bordered separator>
-                    <q-item v-for="rx in detailData.prescriptions" :key="rx.id">
-                      <q-item-section>
-                        <q-item-label class="text-weight-bold">
-                          {{ rx.obat?.kode_kfa || '' }} - {{ rx.obat?.nama_obat || '' }}
-                        </q-item-label>
-                        <q-item-label caption>
-                          Jumlah: {{ rx.jumlah }} {{ rx.obat?.satuan || '' }} · Aturan pakai: {{ rx.aturan_pakai }}
-                        </q-item-label>
-                        <q-item-label caption v-if="rx.catatan">Catatan: {{ rx.catatan }}</q-item-label>
-                        <q-item-label caption>Harga: {{ formatCurrency(rx.harga) }}</q-item-label>
-                      </q-item-section>
-                    </q-item>
-                  </q-list>
-                </q-card-section>
-              </q-card>
-            </div>
-          </div>
-        </q-card-section>
-
-        <q-separator />
-
-        <q-card-actions align="right" class="q-pa-md">
-          <q-btn flat no-caps label="Tutup" v-close-popup />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
-    <q-dialog v-model="examOpen">
-      <q-card class="unik-form-dialog unik-form-dialog--wide">
-        <q-card-section class="row items-center justify-between">
-          <div>
-            <div class="text-h6 text-weight-bold text-unik-text">
-              {{ selectedVisit ? 'Pemeriksaan: ' + selectedVisit.visit_number : 'Pemeriksaan Baru' }}
-            </div>
-            <div v-if="selectedVisit" class="text-caption text-unik-text-muted">
-              {{ selectedVisit.patient_name }} · {{ formatDate(selectedVisit.visit_date) }}
-            </div>
-          </div>
-          <q-btn flat round dense icon="close" v-close-popup />
-        </q-card-section>
-
-        <q-separator />
-
-        <div v-if="examLoading" class="row justify-center q-pa-xl">
-          <q-spinner color="primary" size="36px" />
-        </div>
-
-        <q-form v-else @submit.prevent="saveExamination">
-          <q-card-section class="unik-form-body">
-            <q-banner v-if="examFormError" class="unik-alert-error" rounded dense>
-              {{ examFormError }}
+      <q-dialog v-model="detailOpen">
+        <q-card class="unik-card detail-dialog" style="min-width: 560px; max-width: 92vw">
+          <q-card-section class="row items-center justify-between">
+            <div class="text-h6">Detail Kunjungan</div>
+            <q-btn flat round dense icon="close" @click="detailOpen = false" />
+          </q-card-section>
+          <q-card-section>
+            <q-spinner-dots v-if="detailLoading" color="primary" size="28px" class="q-ma-auto" />
+            <q-banner v-else-if="detailError" class="unik-alert-error rounded">
+              {{ detailError }}
             </q-banner>
-
-            <div class="row q-col-gutter-md">
-              <div class="col-12 col-md-4">
-                <q-input
-                  v-model.trim="examForm.vital_signs.systolic"
-                  outlined
-                  dense
-                  label="Sistole (mmHg) *"
-                  type="number"
-                  min="50"
-                  max="300"
-                  :rules="[val => Boolean(val) || 'Wajib diisi']"
-                />
+            <div v-else-if="detailData" class="detail-grid">
+              <div>
+                <div class="text-caption text-unik-text-muted">No. Kunjungan</div>
+                <div>{{ detailData.visit_number || '—' }}</div>
               </div>
-              <div class="col-12 col-md-4">
-                <q-input
-                  v-model.trim="examForm.vital_signs.diastolic"
-                  outlined
-                  dense
-                  label="Diastole (mmHg) *"
-                  type="number"
-                  min="30"
-                  max="200"
-                  :rules="[val => Boolean(val) || 'Wajib diisi']"
-                />
+              <div>
+                <div class="text-caption text-unik-text-muted">Tanggal</div>
+                <div v-if="isDateValid(detailData.visit_date)">
+                  {{ formatDate(detailData.visit_date) }}
+                </div>
+                <div v-else>—</div>
+                <div class="text-caption">
+                  Daftar {{ detailData.registration_time || '—' }}
+                </div>
               </div>
-              <div class="col-12 col-md-4">
-                <q-input
-                  v-model.trim="examForm.vital_signs.heart_rate"
-                  outlined
-                  dense
-                  label="Nadi (x/menit) *"
-                  type="number"
-                  min="30"
-                  max="250"
-                  :rules="[val => Boolean(val) || 'Wajib diisi']"
-                />
+              <div>
+                <div class="text-caption text-unik-text-muted">Pasien</div>
+                <div>{{ detailData.patient_full_name || 'Pasien tidak diketahui' }}</div>
+                <div class="text-caption">
+                  RM {{ detailData.medical_record_number || '—' }} · {{ detailData.age_label || '—' }}
+                </div>
               </div>
-            </div>
-
-            <div class="row q-col-gutter-md q-mt-md">
-              <div class="col-12 col-md-3">
-                <q-input
-                  v-model.trim="examForm.vital_signs.temperature"
-                  outlined
-                  dense
-                  label="Suhu (°C)"
-                  type="number"
-                  step="0.1"
-                  min="30"
-                  max="45"
-                />
+              <div>
+                <div class="text-caption text-unik-text-muted">Poli</div>
+                <div>{{ detailData.poli?.nama_poli || 'Poli tidak diketahui' }}</div>
               </div>
-              <div class="col-12 col-md-3">
-                <q-input
-                  v-model.trim="examForm.vital_signs.respiratory_rate"
-                  outlined
-                  dense
-                  label="RR (x/menit)"
-                  type="number"
-                  min="5"
-                  max="60"
-                />
+              <div>
+                <div class="text-caption text-unik-text-muted">Status</div>
+                <q-badge :color="statusColor(detailData.encounter_status)">
+                  {{ statusLabel(detailData.encounter_status) }}
+                </q-badge>
               </div>
-              <div class="col-12 col-md-3">
-                <q-input
-                  v-model.trim="examForm.vital_signs.spo2"
-                  outlined
-                  dense
-                  label="SpO2 (%)"
-                  type="number"
-                  min="50"
-                  max="100"
-                />
+              <div>
+                <div class="text-caption text-unik-text-muted">Diagnosis</div>
+                <div>
+                  {{ detailData.diagnoses.length ? detailData.diagnoses.map((d) => `${d.kode_icd ? d.kode_icd + ' ' : ''}${d.nama_diagnosa}`).join(', ') : '—' }}
+                </div>
               </div>
-              <div class="col-12 col-md-3">
-                <q-input
-                  v-model.trim="examForm.vital_signs.weight"
-                  outlined
-                  dense
-                  label="Berat Badan (kg)"
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="300"
-                />
+              <div>
+                <div class="text-caption text-unik-text-muted">Kontak</div>
+                <div>{{ detailData.patient_phone || '—' }}</div>
               </div>
-            </div>
-
-            <div class="row q-col-gutter-md q-mt-md">
-              <div class="col-12 col-md-6">
-                <q-input
-                  v-model.trim="examForm.vital_signs.height"
-                  outlined
-                  dense
-                  label="Tinggi Badan (cm)"
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="250"
-                />
-              </div>
-            </div>
-
-            <div class="row q-col-gutter-md q-mt-md">
-              <div class="col-12">
-                <q-input
-                  v-model.trim="examForm.subjective"
-                  outlined
-                  dense
-                  label="Subjektif (Keluhan Pasien) *"
-                  type="textarea"
-                  rows="3"
-                  :rules="[val => Boolean(val?.trim()) || 'Wajib diisi']"
-                />
-              </div>
-            </div>
-
-            <div class="row q-col-gutter-md q-mt-md">
-              <div class="col-12">
-                <q-input
-                  v-model.trim="examForm.objective"
-                  outlined
-                  dense
-                  label="Objektif (Temuan Fisik) *"
-                  type="textarea"
-                  rows="3"
-                  :rules="[val => Boolean(val?.trim()) || 'Wajib diisi']"
-                />
-              </div>
-            </div>
-
-            <div class="row q-col-gutter-md q-mt-md">
-              <div class="col-12">
-                <q-input
-                  v-model.trim="examForm.assessment"
-                  outlined
-                  dense
-                  label="Asesmen (Diagnosis Kerja) *"
-                  type="textarea"
-                  rows="3"
-                  :rules="[val => Boolean(val?.trim()) || 'Wajib diisi']"
-                />
-              </div>
-            </div>
-
-            <div class="row q-col-gutter-md q-mt-md">
-              <div class="col-12">
-                <q-input
-                  v-model.trim="examForm.plan"
-                  outlined
-                  dense
-                  label="Rencana (Terapi/Edukasi) *"
-                  type="textarea"
-                  rows="3"
-                  :rules="[val => Boolean(val?.trim()) || 'Wajib diisi']"
-                />
-              </div>
-            </div>
-
-            <hr class="q-my-md" />
-
-            <div class="text-h6 text-weight-bold q-mb-md">Diagnosis</div>
-            <DiagnosisList
-              :diagnoses="examForm.diagnoses"
-              :diagnosa-options="diagnosaOptions"
-              @update="updateDiagnoses"
-            />
-
-            <hr class="q-my-md" />
-
-            <div class="text-h6 text-weight-bold q-mb-md">Prosedur / Tindakan</div>
-            <ProcedureList
-              :procedures="examForm.procedures"
-              :tindakan-options="tindakanOptions"
-              :tarif-options="tarifOptions"
-              @update="updateProcedures"
-            />
-
-            <hr class="q-my-md" />
-
-            <div class="text-h6 text-weight-bold q-mb-md">Resep Obat</div>
-            <PrescriptionList
-              :prescriptions="examForm.prescriptions"
-              :obat-options="obatOptions"
-              @update="updatePrescriptions"
-            />
-
-            <hr class="q-my-md" />
-
-            <div class="row q-col-gutter-md">
-              <div class="col-12 col-md-6">
-                <q-toggle
-                  v-model="examForm.finish_encounter"
-                  color="positive"
-                  label="Selesai kunjungan (set status Finished)"
-                />
+              <div v-if="detailData.patient_address">
+                <div class="text-caption text-unik-text-muted">Alamat</div>
+                <div>{{ detailData.patient_address }}</div>
               </div>
             </div>
           </q-card-section>
+          <q-card-actions align="right">
+            <q-btn label="Tutup" color="primary" flat @click="detailOpen = false" />
+          </q-card-actions>
+        </q-card>
+      </q-dialog>
 
-          <q-separator />
-
-          <q-card-actions align="right" class="q-pa-md">
-            <q-btn flat no-caps label="Batal" v-close-popup />
+      <q-dialog v-model="examOpen">
+        <q-card class="unik-card exam-dialog" style="min-width: 640px; max-width: 94vw">
+          <q-card-section class="row items-center justify-between">
+            <div class="text-h6">Form Pemeriksaan</div>
+            <q-btn flat round dense icon="close" :disable="examLoading" @click="examOpen = false" />
+          </q-card-section>
+          <q-card-section>
+            <q-banner v-if="examFormError" class="unik-alert-error rounded q-mb-md">
+              {{ examFormError }}
+            </q-banner>
+            <div class="row q-col-gutter-sm">
+              <div class="col-6 col-md-4">
+                <q-input v-model.number="examForm.vital_signs.systolic" outlined dense label="Sistolik" type="number" />
+              </div>
+              <div class="col-6 col-md-4">
+                <q-input v-model.number="examForm.vital_signs.diastolic" outlined dense label="Diastolik" type="number" />
+              </div>
+              <div class="col-6 col-md-4">
+                <q-input v-model.number="examForm.vital_signs.heart_rate" outlined dense label="Nadi" type="number" />
+              </div>
+              <div class="col-6 col-md-4">
+                <q-input v-model.number="examForm.vital_signs.temperature" outlined dense label="Suhu (°C)" type="number" />
+              </div>
+              <div class="col-6 col-md-4">
+                <q-input v-model.number="examForm.vital_signs.respiratory_rate" outlined dense label="RR" type="number" />
+              </div>
+              <div class="col-6 col-md-4">
+                <q-input v-model.number="examForm.vital_signs.spo2" outlined dense label="SpO2 (%)" type="number" />
+              </div>
+            </div>
+            <q-input
+              v-model="examForm.subjective"
+              outlined
+              dense
+              class="q-mt-md"
+              label="Subjektif"
+              type="textarea"
+              rows="2"
+            />
+            <q-input
+              v-model="examForm.objective"
+              outlined
+              dense
+              class="q-mt-md"
+              label="Objektif"
+              type="textarea"
+              rows="2"
+            />
+            <q-input
+              v-model="examForm.assessment"
+              outlined
+              dense
+              class="q-mt-md"
+              label="Diagnosis"
+              type="textarea"
+              rows="2"
+            />
+            <q-select
+              v-model="examForm.diagnoses"
+              outlined
+              dense
+              multiple
+              emit-value
+              map-options
+              :options="diagnosaOptions"
+              option-value="id"
+              option-label="nama_diagnosa"
+              label="Diagnosis"
+              class="q-mt-md"
+            />
+            <q-select
+              v-model="examForm.procedures"
+              outlined
+              dense
+              multiple
+              emit-value
+              map-options
+              :options="tindakanOptions"
+              option-value="id"
+              option-label="nama_tindakan"
+              label="Prosedur"
+              class="q-mt-md"
+            />
+            <q-select
+              v-model="examForm.prescriptions"
+              outlined
+              dense
+              multiple
+              emit-value
+              map-options
+              :options="obatOptions"
+              option-value="id"
+              option-label="nama_obat"
+              label="Resep"
+              class="q-mt-md"
+            />
+            <q-input
+              v-model="examForm.plan"
+              outlined
+              dense
+              class="q-mt-md"
+              label="Rencana"
+              type="textarea"
+              rows="2"
+            />
+            <q-checkbox v-model="examForm.finish_encounter" label="Selesaikan kunjungan" class="q-mt-md" />
+          </q-card-section>
+          <q-card-actions align="right">
+            <q-btn label="Batal" flat @click="examOpen = false" />
             <q-btn
-              type="submit"
+              label="Simpan"
               color="primary"
-              unelevated
-              no-caps
-              :label="examForm.finish_encounter ? 'Simpan & Selesai Kunjungan' : 'Simpan Pemeriksaan'"
-              :loading="store.isSaving"
+              :loading="examLoading"
+              @click="saveExamination"
             />
           </q-card-actions>
-        </q-form>
-      </q-card>
-    </q-dialog>
-
-    <q-dialog v-model="statusDialog.open">
-      <q-card class="unik-confirm-dialog">
-        <q-card-section class="text-h6 text-weight-bold">
-          Ubah Status Pelayanan
-        </q-card-section>
-        <q-card-section class="text-body2 text-unik-text-soft">
-          Yakin ingin mengubah status kunjungan <strong>{{ selectedVisit?.visit_number }}</strong> menjadi
-          <strong>{{ statusLabel(statusDialog.newStatus) }}</strong>?
-        </q-card-section>
-        <q-card-actions align="right" class="q-pa-md">
-          <q-btn flat no-caps label="Batal" v-close-popup />
-          <q-btn
-            color="primary"
-            unelevated
-            no-caps
-            label="Ubah"
-            :loading="statusLoading"
-            @click="confirmStatusChange"
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-  </div>
-</q-page>
+        </q-card>
+      </q-dialog>
+    </div>
+  </q-page>
 </template>
 
 <script setup>
-import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue'
-import { notifySuccess, notifyErrorFrom, errorMessage } from '@/utils/notify'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { usePelayananStore } from '@/stores/pelayanan/pelayanan'
+import { errorMessage } from '@/utils/notify'
 import { api } from '@/boot/axios'
-
-const DateInput = defineAsyncComponent(() => import('@/components/DateInput.vue'))
-const DiagnosisList = defineAsyncComponent(() => import('./comp/DiagnosisList.vue'))
-const ProcedureList = defineAsyncComponent(() => import('./comp/ProcedureList.vue'))
-const PrescriptionList = defineAsyncComponent(() => import('./comp/PrescriptionList.vue'))
+import DateInput from '@/components/DateInput.vue'
 
 const store = usePelayananStore()
 
@@ -732,9 +404,9 @@ const detailData = ref(null)
 const examOpen = ref(false)
 const examLoading = ref(false)
 const examFormError = ref('')
-const selectedVisit = ref(null)
 
 const examForm = reactive({
+  visit_id: null,
   vital_signs: {
     systolic: '',
     diastolic: '',
@@ -755,133 +427,163 @@ const examForm = reactive({
   finish_encounter: false,
 })
 
-const statusDialog = reactive({
-  open: false,
-  newStatus: 'finished',
-})
-const statusLoading = ref(false)
-
 const poliOptions = ref([])
 const diagnosaOptions = ref([])
 const tindakanOptions = ref([])
 const tarifOptions = ref([])
 const obatOptions = ref([])
-
 const statusFilterOptions = [
-  { label: 'Semua Status', value: null },
-  { label: 'Dijadwalkan', value: 'planned' },
-  { label: 'Datang', value: 'arrived' },
-  { label: 'Sedang Berlangsung', value: 'in-progress' },
+  { label: 'Terjadwal', value: 'planned' },
+  { label: 'Tiba', value: 'arrived' },
+  { label: 'Dalam Proses', value: 'in-progress' },
   { label: 'Selesai', value: 'finished' },
-]
-
-const columns = [
-  { name: 'visit_number', label: 'No. Kunjungan & Waktu', field: 'visit_number', align: 'left' },
-  { name: 'patient', label: 'Pasien', field: 'patient_name', align: 'left' },
-  { name: 'poli', label: 'Poli & Dokter', field: 'poli', align: 'left' },
-  { name: 'payer', label: 'Penjamin', field: 'payer', align: 'left' },
-  { name: 'encounter_status', label: 'Status Pelayanan', field: 'encounter_status', align: 'center' },
-  { name: 'actions', label: 'Aksi', field: 'actions', align: 'right' },
 ]
 
 const summaryCards = computed(() => [
   {
-    label: 'Total Kunjungan',
+    label: 'Total',
     value: store.summary.total,
-    icon: 'medical_services',
-    toneClass: 'bg-unik-action-soft text-primary',
+    icon: 'list_alt',
+    toneClass: 'tone-total',
+  },
+  {
+    label: 'Terjadwal',
+    value: store.summary.planned,
+    icon: 'event_available',
+    toneClass: 'tone-planned',
+  },
+  {
+    label: 'Tiba',
+    value: store.summary.arrived,
+    icon: 'done_outline',
+    toneClass: 'tone-arrived',
+  },
+  {
+    label: 'Dalam Proses',
+    value: store.summary['in-progress'],
+    icon: 'schedule',
+    toneClass: 'tone-progress',
   },
   {
     label: 'Selesai',
     value: store.summary.finished,
     icon: 'check_circle',
-    toneClass: 'bg-unik-positive-soft text-positive',
-  },
-  {
-    label: 'Sedang Berlangsung',
-    value: store.summary['in-progress'],
-    icon: 'local_hospital',
-    toneClass: 'bg-unik-info-soft text-unik-info-strong',
+    toneClass: 'tone-finished',
   },
 ])
 
-function statusLabel(value) {
-  const map = {
-    planned: 'Dijadwalkan',
-    arrived: 'Datang',
-    'in-progress': 'Sedang Berlangsung',
-    finished: 'Selesai',
+const STATUS_LABELS = {
+  planned: 'Terjadwal',
+  arrived: 'Tiba',
+  'in-progress': 'Dalam Proses',
+  finished: 'Selesai',
+}
+
+function statusColor(status) {
+  switch (status) {
+    case 'planned':
+      return 'blue'
+    case 'arrived':
+      return 'primary'
+    case 'in-progress':
+      return 'orange'
+    case 'finished':
+      return 'positive'
+    default:
+      return 'grey'
   }
-  return map[value] ?? value ?? '—'
 }
 
-function statusColor(value) {
-  const map = {
-    planned: 'info',
-    arrived: 'warning',
-    'in-progress': 'primary',
-    finished: 'positive',
-  }
-  return map[value] ?? 'grey'
+function statusLabel(status) {
+  return STATUS_LABELS[status] || status || 'Unknown'
 }
 
-function visitTypeLabel(value) {
-  const map = { new: 'Kunjungan Baru', follow_up: 'Kunjungan Ulang', other: 'Lainnya' }
-  return map[value] ?? value ?? '—'
-}
-
-function visitMethodLabel(value) {
-  const map = { walk_in: 'Datang Langsung', referral: 'Rujukan', emergency: 'Gawat Darurat', other: 'Lainnya' }
-  return map[value] ?? value ?? '—'
-}
-
-function diagnosisTypeLabel(value) {
-  const map = { primer: 'Primer', sekunder: 'Sekunder', komplikasi: 'Komplikasi', lain: 'Lainnya' }
-  return map[value] ?? value ?? '—'
+function isDateValid(value) {
+  if (value === null || value === undefined || value === '') return false
+  const date = value instanceof Date ? value : new Date(value)
+  return !Number.isNaN(date.getTime())
 }
 
 function formatDate(value) {
-  if (!value) return '—'
-  return new Intl.DateTimeFormat('id-ID', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(`${value}T00:00:00`))
+  if (value === null || value === undefined || value === '') return '—'
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+  try {
+    return new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(date)
+  } catch {
+    return '—'
+  }
 }
 
-function formatCurrency(value) {
-  if (!value) return 'Rp 0'
-  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(value)
-}
-
-function loadPage(page = store.pagination.page) {
+function loadPage() {
   store.fetchVisits({
-    page,
+    reset: true,
     search: filters.search,
     visit_date_from: filters.visit_date_from,
     visit_date_to: filters.visit_date_to,
     poli_id: filters.poli_id,
     encounter_status: filters.encounter_status,
-    reset: page === 1,
   })
 }
 
-async function fetchOptions() {
-  try {
-    const [poliRes, diagnosaRes, tindakanRes, tarifRes, obatRes] = await Promise.all([
-      api.get('/master/poli', { params: { is_active: true, per_page: 100 } }),
-      api.get('/master/diagnosa', { params: { is_active: true, per_page: 200 } }),
-      api.get('/master/tindakan', { params: { is_active: true, per_page: 200 } }),
-      api.get('/master/tarif', { params: { is_active: true, per_page: 200 } }),
-      api.get('/master/obat', { params: { is_active: true, per_page: 200 } }),
-    ])
-    poliOptions.value = poliRes.data.data ?? []
-    diagnosaOptions.value = diagnosaRes.data.data ?? []
-    tindakanOptions.value = tindakanRes.data.data ?? []
-    tarifOptions.value = tarifRes.data.data ?? []
-    obatOptions.value = obatRes.data.data ?? []
-  } catch (error) {
-    console.error('Gagal memuat opsi master:', error)
+function onInfiniteLoad(_index, done) {
+  store.fetchVisits({
+    reset: false,
+    search: filters.search,
+    visit_date_from: filters.visit_date_from,
+    visit_date_to: filters.visit_date_to,
+    poli_id: filters.poli_id,
+    encounter_status: filters.encounter_status,
+  }).catch(() => {}).finally(() => {
+    done(!store.hasMore)
+  })
+}
+
+function normalizeDetail(raw) {
+  if (!raw) return null
+  const patient = raw.patient ?? {}
+  return {
+    id: raw.id,
+    visit_number: raw.visit_number,
+    // accept both raw model (datetime/string) and mapped list shape
+    visit_date: raw.visit_date,
+    registration_time: raw.registration_time,
+    visit_type: raw.visit_type,
+    visit_method: raw.visit_method,
+    registration_status: raw.registration_status,
+    encounter_status: raw.encounter_status,
+    medical_record_number: raw.medical_record_number ?? patient.medical_record_number,
+    patient_full_name: raw.patient_full_name ?? patient.name,
+    patient_nik: raw.patient_nik ?? patient.nik,
+    patient_nik_masked: raw.patient_nik_masked,
+    patient_gender: raw.patient_gender ?? patient.gender,
+    age_label: raw.age_label ?? patient.age_label,
+    chief_complaint: raw.chief_complaint ?? patient.chief_complaint,
+    patient_phone: raw.patient_phone ?? patient.phone,
+    patient_address: raw.patient_address ?? patient.address,
+    poli: raw.poli ?? null,
+    practitioner: raw.practitioner ?? null,
+    payer: raw.payer ?? null,
+    examination: raw.examination ?? null,
+    diagnoses: (raw.diagnoses || []).map((d) => ({
+      id: d.id ?? d.diagnosa_id,
+      nama_diagnosa: d.nama_diagnosa ?? d.name ?? '',
+      kode_icd: d.kode_icd ?? '',
+    })),
+    procedures: (raw.procedures || []).map((p) => ({
+      id: p.id ?? p.tindakan_id,
+      nama_tindakan: p.nama_tindakan ?? p.name ?? '',
+      kode_icd9: p.kode_icd9 ?? '',
+    })),
+    prescriptions: (raw.prescriptions || []).map((p) => ({
+      id: p.id ?? p.obat_id,
+      nama_obat: p.nama_obat ?? p.name ?? '',
+      satuan: p.satuan ?? '',
+    })),
   }
 }
 
@@ -891,7 +593,7 @@ async function openDetail(row) {
   detailError.value = ''
   detailData.value = null
   try {
-    detailData.value = await store.fetchDetail(row.id)
+    detailData.value = normalizeDetail(await store.fetchDetail(row.id))
   } catch (error) {
     detailError.value = errorMessage(error, 'Detail kunjungan gagal dimuat.')
   } finally {
@@ -899,9 +601,52 @@ async function openDetail(row) {
   }
 }
 
-async function openExamination(visit) {
-  selectedVisit.value = visit
+async function saveExamination() {
+  if (!examOpen.value) return
+  examLoading.value = true
   examFormError.value = ''
+  try {
+    const visitId = examForm.visit_id
+    await store.saveExamination(visitId, {
+      vital_signs: examForm.vital_signs,
+      subjective: examForm.subjective,
+      objective: examForm.objective,
+      assessment: examForm.assessment,
+      plan: examForm.plan,
+      diagnoses: examForm.diagnoses.map((id) => ({
+        diagnosa_id: id,
+        jenis: 'primary',
+        catatan: null,
+      })),
+      procedures: examForm.procedures.map((id) => ({
+        tindakan_id: id,
+        jumlah: 1,
+        catatan: null,
+      })),
+      prescriptions: examForm.prescriptions.map((id) => ({
+        obat_id: id,
+        jumlah: 1,
+        aturan_pakai: '',
+        catatan: null,
+      })),
+      finish_encounter: examForm.finish_encounter,
+    })
+    examOpen.value = false
+  } catch (error) {
+    examFormError.value = errorMessage(error, 'Pemeriksaan gagal disimpan.')
+  } finally {
+    examLoading.value = false
+  }
+}
+
+async function openExamination(visit) {
+  examOpen.value = true
+  examLoading.value = true
+  examFormError.value = ''
+  examForm.visit_id = visit.id
+  examForm.diagnoses = []
+  examForm.procedures = []
+  examForm.prescriptions = []
   examForm.vital_signs = {
     systolic: '',
     diastolic: '',
@@ -916,87 +661,80 @@ async function openExamination(visit) {
   examForm.objective = ''
   examForm.assessment = ''
   examForm.plan = ''
-  examForm.diagnoses = []
-  examForm.procedures = []
-  examForm.prescriptions = []
   examForm.finish_encounter = false
 
-  if (visit.examination) {
-    examForm.vital_signs = visit.examination.vital_signs || examForm.vital_signs
-    examForm.subjective = visit.examination.subjective || ''
-    examForm.objective = visit.examination.objective || ''
-    examForm.assessment = visit.examination.assessment || ''
-    examForm.plan = visit.examination.plan || ''
-  }
-  if (visit.diagnoses?.length) {
-    examForm.diagnoses = visit.diagnoses.map(d => ({
-      diagnosa_id: d.diagnosa_id,
-      jenis: d.jenis,
-      catatan: d.catatan || '',
-    }))
-  }
-  if (visit.procedures?.length) {
-    examForm.procedures = visit.procedures.map(p => ({
-      tindakan_id: p.tindakan_id,
-      tarif_id: p.tarif_id,
-      jumlah: p.jumlah,
-    }))
-  }
-  if (visit.prescriptions?.length) {
-    examForm.prescriptions = visit.prescriptions.map(r => ({
-      obat_id: r.obat_id,
-      jumlah: r.jumlah,
-      aturan_pakai: r.aturan_pakai,
-      catatan: r.catatan || '',
-    }))
-  }
-
-  await fetchOptions()
-  examOpen.value = true
-}
-
-function updateDiagnoses(diagnoses) {
-  examForm.diagnoses = diagnoses
-}
-
-function updateProcedures(procedures) {
-  examForm.procedures = procedures
-}
-
-function updatePrescriptions(prescriptions) {
-  examForm.prescriptions = prescriptions
-}
-
-async function saveExamination() {
-  if (!selectedVisit.value) return
-  examFormError.value = ''
   try {
-    await store.saveExamination(selectedVisit.value.id, examForm)
-    notifySuccess(examForm.finish_encounter ? 'Pemeriksaan disimpan & kunjungan diselesaikan.' : 'Pemeriksaan berhasil disimpan.')
+    const detail = await store.fetchDetail(visit.id)
+    const exam = detail?.examination ?? detail
+    examForm.subjective = exam?.subjective || ''
+    examForm.objective = exam?.objective || ''
+    examForm.assessment = exam?.assessment || ''
+    examForm.plan = exam?.plan || ''
+    examForm.finish_encounter = detail?.encounter_status === 'finished'
+    const examination = exam?.vital_signs ? exam : (detail?.examination ?? null)
+    if (examination?.vital_signs) {
+      examForm.vital_signs = {
+        systolic: examination.vital_signs.systolic ?? '',
+        diastolic: examination.vital_signs.diastolic ?? '',
+        heart_rate: examination.vital_signs.heart_rate ?? '',
+        temperature: examination.vital_signs.temperature ?? '',
+        respiratory_rate: examination.vital_signs.respiratory_rate ?? '',
+        spo2: examination.vital_signs.spo2 ?? '',
+        weight: examination.vital_signs.weight ?? '',
+        height: examination.vital_signs.height ?? '',
+      }
+    }
+    examForm.diagnoses = (detail?.diagnoses || []).map((d) => d.id ?? d.diagnosa_id).filter(Boolean)
+    examForm.procedures = (detail?.procedures || []).map((p) => p.id ?? p.tindakan_id).filter(Boolean)
+    examForm.prescriptions = (detail?.prescriptions || []).map((p) => p.id ?? p.obat_id).filter(Boolean)
+  } catch (error) {
+    examFormError.value = errorMessage(error, 'Data pemeriksaan gagal dimuat.')
     examOpen.value = false
-    loadPage()
-  } catch (error) {
-    examFormError.value = errorMessage(error, 'Pemeriksaan gagal disimpan.')
-  }
-}
-
-async function confirmStatusChange() {
-  if (!selectedVisit.value || !statusDialog.newStatus) return
-  statusLoading.value = true
-  try {
-    await store.updateStatus(selectedVisit.value.id, statusDialog.newStatus)
-    notifySuccess(`Status kunjungan berhasil diubah menjadi ${statusLabel(statusDialog.newStatus)}.`)
-    statusDialog.open = false
-    loadPage()
-  } catch (error) {
-    notifyErrorFrom(error, 'Status kunjungan gagal diubah.')
   } finally {
-    statusLoading.value = false
+    examLoading.value = false
   }
 }
 
 onMounted(() => {
-  loadPage(1)
+  loadPage()
+
+  // Fetch options if not loaded
+  if (poliOptions.value.length === 0) {
+    // Fetch poli options
+    api.get('/master/poli', { params: { is_active: true, per_page: 100 } })
+      .then((resp) => {
+        poliOptions.value = resp.data.data || resp.data
+      })
+      .catch(() => {})
+
+    // Fetch diagnosa options
+    api.get('/master/diagnosa', { params: { is_active: true, per_page: 100 } })
+      .then((resp) => {
+        diagnosaOptions.value = resp.data.data || resp.data
+      })
+      .catch(() => {})
+
+    // Fetch tindakan options
+    api.get('/master/tindakan', { params: { is_active: true, per_page: 100 } })
+      .then((resp) => {
+        tindakanOptions.value = resp.data.data || resp.data
+      })
+      .catch(() => {})
+
+    // Fetch tarif options
+    api.get('/master/tarif', { params: { is_active: true, per_page: 100 } })
+      .then((resp) => {
+        tarifOptions.value = resp.data.data || resp.data
+      })
+      .catch(() => {})
+
+    // Fetch obat options
+    api.get('/master/obat', { params: { is_active: true, per_page: 100 } })
+      .then((resp) => {
+        obatOptions.value = resp.data.data || resp.data
+      })
+      .catch(() => {})
+  }
 })
 </script>
 
@@ -1063,20 +801,124 @@ onMounted(() => {
   border-radius: 12px;
 }
 
-.bg-unik-action-soft { background: var(--unik-action-soft); }
-.bg-unik-positive-soft { background: var(--unik-positive-soft); }
-.bg-unik-info-soft { background: var(--unik-info-soft); }
-.text-primary { color: var(--unik-action); }
-.text-positive { color: var(--unik-positive-strong); }
-.text-unik-info-strong { color: var(--unik-info-strong); }
+.bg-unik-action-soft {
+  background: var(--unik-action-soft);
+}
+.bg-unik-positive-soft {
+  background: var(--unik-positive-soft);
+}
+.bg-unik-info-soft {
+  background: var(--unik-info-soft);
+}
+.text-primary {
+  color: var(--unik-action);
+}
+.text-positive {
+  color: var(--unik-positive-strong);
+}
+.text-unik-info-strong {
+  color: var(--unik-info-strong);
+}
 
 .detail-body {
   max-height: 75vh;
   overflow-y: auto;
+  padding-right: 4px;
 }
 
-.detail-section {
-  height: 100%;
+.detail-scroll {
+  padding: 4px 2px 12px;
+}
+
+.visit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  padding: 16px;
+  align-items: stretch;
+}
+
+.visit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  cursor: pointer;
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.visit-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(16, 42, 67, 0.12);
+  border-color: var(--unik-action);
+}
+
+.visit-card:active {
+  transform: translateY(0);
+}
+
+.visit-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.visit-no {
+  color: var(--unik-text);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.visit-status {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.visit-patient {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--unik-bg);
+}
+
+.visit-patient-icon {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.visit-patient-text {
+  min-width: 0;
+}
+
+.visit-patient-name {
+  color: var(--unik-text);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.visit-patient-meta {
+  margin-top: 2px;
+  color: var(--unik-text-muted);
+  font-size: 0.78rem;
+}
+
+.visit-meta {
+  display: grid;
+  gap: 6px;
+  color: var(--unik-text);
+  font-size: 0.85rem;
+}
+
+.visit-meta-text {
+  min-width: 0;
+  word-break: break-word;
 }
 
 .detail-title {
@@ -1094,6 +936,57 @@ onMounted(() => {
   font-size: 0.85rem;
 }
 
+.detail-grid > div:first-child,
+.detail-grid > div:nth-child(6) {
+  grid-column: 1;
+}
+
+.tone-total,
+.tone-planned,
+.tone-arrived,
+.tone-progress,
+.tone-finished {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex: 0 0 auto;
+}
+
+.tone-total {
+  background: var(--unik-info-soft);
+  color: var(--unik-info-strong);
+}
+
+.tone-planned {
+  background: rgba(59, 130, 246, 0.12);
+  color: #1d4ed8;
+}
+
+.tone-arrived {
+  background: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+}
+
+.tone-progress {
+  background: rgba(245, 158, 11, 0.15);
+  color: #b45309;
+}
+
+.tone-finished {
+  background: rgba(16, 185, 129, 0.15);
+  color: #047857;
+}
+
+.detail-grid > div:nth-child(2),
+.detail-grid > div:nth-child(3),
+.detail-grid > div:nth-child(4),
+.detail-grid > div:nth-child(5) {
+  grid-column: 2;
+}
+
 .detail-grid dt {
   color: var(--unik-text-muted);
 }
@@ -1103,6 +996,10 @@ onMounted(() => {
   color: var(--unik-text);
   font-weight: 600;
   word-break: break-word;
+}
+
+.detail-section {
+  height: 100%;
 }
 
 .examination-detail {
@@ -1130,6 +1027,20 @@ onMounted(() => {
 }
 
 @media (max-width: 767px) {
+  .visit-grid {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .detail-grid dt {
+    margin-top: 8px;
+  }
+
   .examination-row {
     grid-template-columns: 1fr;
     gap: 4px;

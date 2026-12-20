@@ -9,7 +9,9 @@ export const usePelayananStore = defineStore('pelayanan', {
     pagination: { page: 1, lastPage: 1, perPage: 15, total: 0 },
     isLoading: false,
     isLoadingMore: false,
+    isInitialLoad: false,
     hasMore: false,
+    nextPage: 1,
     error: null,
     detail: null,
     isDetailLoading: false,
@@ -19,11 +21,14 @@ export const usePelayananStore = defineStore('pelayanan', {
 
   actions: {
     async fetchVisits(params = {}) {
-      const isReset = params.reset === true || params.reset === undefined && this.items.length === 0
+      const isReset = params.reset === true || (params.reset === undefined && this.items.length === 0)
       if (isReset) {
         if (this.isLoading && this.items.length > 0) return
         this.isLoading = true
+        this.isInitialLoad = this.items.length === 0
         this.nextPage = 1
+        this.isLoadingMore = false
+        this.hasMore = true
       } else {
         if (this.isLoading || this.isLoadingMore || !this.hasMore) return
         this.isLoadingMore = true
@@ -68,6 +73,7 @@ export const usePelayananStore = defineStore('pelayanan', {
         const currentPage = meta.current_page ?? 1
         const lastPage = meta.last_page ?? 1
         this.nextPage = currentPage + 1
+        // Infinite scroll: hasMore is true if there's a next link or current page < last page
         this.hasMore = Boolean(data?.links?.next) || currentPage < lastPage
         this.pagination = {
           page: currentPage,
@@ -75,11 +81,17 @@ export const usePelayananStore = defineStore('pelayanan', {
           perPage: meta.per_page ?? 15,
           total: meta.total ?? this.items.length,
         }
+        // Endpoint tidak mengembalikan links; pakai penentu numeric yang dapat dipercaya.
+        const hasNextPage = Boolean(data?.links?.next) || currentPage < lastPage
+        this.hasMore = hasNextPage && this.items.length < this.pagination.total
       } catch (error) {
         this.error = errorMessage(error, 'Daftar kunjungan pelayanan gagal dimuat.')
+        // Reset the "more pages" flag so a retry can fetch the same page again.
+        if (isReset) this.hasMore = false
       } finally {
         this.isLoading = false
-        this.isLoadingMore = false
+        this.isInitialLoad = false
+        this.isLoadingMore = false // Jangan pernah menahan state loading lebih
       }
     },
 
@@ -97,9 +109,11 @@ export const usePelayananStore = defineStore('pelayanan', {
       this.detailError = null
       try {
         const { data } = await api.get(`/pelayanan/kunjungan/${id}`)
-        this.detail = data.data
-        return this.detail
+        const detail = data?.data ?? null
+        this.detail = detail
+        return detail
       } catch (error) {
+        this.detail = null
         this.detailError = errorMessage(error, 'Detail kunjungan gagal dimuat.')
         throw error
       } finally {
