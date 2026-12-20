@@ -1,0 +1,209 @@
+﻿
+ ██████╗ ██╗   ██╗ █████╗ ███████╗ █████╗ ██████╗
+██╔═══██╗██║   ██║██╔══██╗██╔════╝██╔══██╗██╔══██╗
+██║   ██║██║   ██║███████║███████╗███████║██████╔╝
+██║▄▄ ██║██║   ██║██╔══██║╚════██║██╔══██║██╔══██╗
+╚██████╔╝╚██████╔╝██║  ██║███████║██║  ██║██║  ██║
+ ╚══▀▀═╝  ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝
+
+
+ Build mode............. SPA
+ Pkg quasar............. v2.36.0
+ Pkg @quasar/app-vite... v3.10.4
+ Pkg vite............... v8.4.0
+ Debugging.............. no
+
+ App • Compiling quasar.config.js (no env prefix; dotenv files: .env)
+ App • Env • Client code prefix: QCLI_ | VITE_; dotenv files: .env
+ App • Removing build artifacts: C:\AI Project\klinik\front-klinik\dist\spa
+
+ App •  WAIT  • Vite • Compiling SPA UI...
+node.exe : [33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/boot/axios.js is dynamically imported by 
+.quasar/prod-spa/client-entry.js but also statically imported by src/pages/master/tarif/comp/FormTarif.vue, 
+src/stores/global/auth.js, src/stores/global/menu.js, src/stores/master/daerah.js, src/stores/master/diagnosa.js, ..., 
+dynamic import will not move module into another chunk.
+At line:1 char:1
++ & "C:\nvm4w\nodejs/node.exe" "C:\nvm4w\nodejs/node_modules/npm/bin/np ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([33m[33m[INEF... another chunk.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[39m
+ App •  DONE  • Vite • Compiled SPA UI • 1508ms
+
+ Build summary with important files:
+ ╔════════════════════════════════════════════════════════╦══════════════╦══════════════╗
+ ║                                                  Asset ║         Size ║      Gzipped ║
+ ╟────────────────────────────────────────────────────────╫──────────────╫──────────────╢
+ ║                          assets/ClosePopup-wmWnRWjc.js ║      0.70 KB ║      0.39 KB ║
+ ║                           assets/DateInput-C3URCDba.js ║     36.35 KB ║     12.32 KB ║
+ ║                            assets/debounce-CgE5CtAd.js ║      0.78 KB ║      0.38 KB ║
+ ║                       assets/DetailPegawai-B9ZycYNL.js ║      9.41 KB ║      3.25 KB ║
+ ║                      assets/DokumenPegawai-DoXB28TV.js ║     12.73 KB ║      4.20 KB ║
+ ║                        assets/FormDiagnosa-B3Kpmejh.js ║      4.42 KB ║      1.71 KB ║
+ ║                            assets/FormObat-C2UdOAz2.js ║      5.57 KB ║      2.03 KB ║
+ ║                         assets/FormPegawai-CwkndVzQ.js ║     18.95 KB ║      5.38 KB ║
+ ║                            assets/FormPoli-BB81uVrq.js ║      4.68 KB ║      1.90 KB ║
+ ║                     assets/FormSistemBayar-DraobqQk.js ║      4.89 KB ║      1.94 KB ║
+ ║                           assets/FormTarif-D7J42KKj.js ║      5.95 KB ║      2.30 KB ║
+ ║                        assets/FormTindakan-BS0lfdO-.js ║      4.42 KB ║      1.72 KB ║
+ ║                                assets/i18n-CvbtDkl8.js ║     52.94 KB ║     18.41 KB ║
+ ║                               assets/index-9YfCPDLZ.js ║    138.79 KB ║     50.57 KB ║
+ ║                           assets/IndexPage-7Q_WblAq.js ║      8.26 KB ║      3.37 KB ║
+ ║                           assets/IndexPage-B5ol0o5O.js ║      8.57 KB ║      3.36 KB ║
+ ║                           assets/IndexPage-B8KYHLkv.js ║      1.57 KB ║      0.81 KB ║
+ ║                           assets/IndexPage-BfQ9MRbU.js ║      0.35 KB ║      0.27 KB ║
+ ║                           assets/IndexPage-BLsKBrTK.js ║      8.56 KB ║      3.36 KB ║
+ ║                           assets/IndexPage-C7-kx9xi.js ║     22.21 KB ║      5.27 KB ║
+ ║                           assets/IndexPage-CmHLBmP-.js ║     12.07 KB ║      3.70 KB ║
+ ║                           assets/IndexPage-CPbgrTjg.js ║      3.69 KB ║      1.71 KB ║
+ ║                           assets/IndexPage-Ct1Zs8rS.js ║      1.56 KB ║      0.81 KB ║
+ ║                           assets/IndexPage-CzUa2ILj.js ║      1.58 KB ║      0.82 KB ║
+ ║                           assets/IndexPage-D1Ukxn4Q.js ║      3.27 KB ║      1.55 KB ║
+ ║                           assets/IndexPage-D6yv73Hy.js ║      8.96 KB ║      3.49 KB ║
+ ║                           assets/IndexPage-DHhvzdnF.js ║      0.55 KB ║      0.39 KB ║
+ ║                           assets/IndexPage-DSnd-Nbv.js ║      8.66 KB ║      3.43 KB ║
+ ║                           assets/IndexPage-Dy2CdLQe.js ║     12.99 KB ║      4.75 KB ║
+ ║                           assets/IndexPage-D_zqV5XP.js ║     27.63 KB ║      9.11 KB ║
+ ║                           assets/IndexPage-FMCIqDyp.js ║      8.84 KB ║      3.47 KB ║
+ ║                           assets/IndexPage-F_98mwhV.js ║      1.56 KB ║      0.81 KB ║
+ ║                           assets/IndexPage-pwvkk_Vz.js ║     11.63 KB ║      3.90 KB ║
+ ║                           assets/IndexPage-SCXYtej_.js ║      7.28 KB ║      3.05 KB ║
+ ║                           assets/IndexPage-VbcUWb_8.js ║     12.77 KB ║      4.30 KB ║
+ ║                           assets/IndexPage-W_xZW_TW.js ║      1.56 KB ║      0.82 KB ║
+ ║                             assets/jabatan-CNxOEVeK.js ║      0.14 KB ║      0.13 KB ║
+ ║                      assets/LauncherHeader-CfoE4JoL.js ║      2.96 KB ║      1.29 KB ║
+ ║                        assets/ListDiagnosa-DPmLcZp0.js ║      3.60 KB ║      1.55 KB ║
+ ║                       assets/ListKabupaten-qsRIi_ga.js ║      2.44 KB ║      1.16 KB ║
+ ║                       assets/ListKecamatan-aDrWtYOb.js ║      2.60 KB ║      1.24 KB ║
+ ║                       assets/ListKelurahan-DLCMkz8e.js ║      2.24 KB ║      1.09 KB ║
+ ║                            assets/ListObat-C4QZBW6C.js ║      3.98 KB ║      1.72 KB ║
+ ║                         assets/ListPegawai-HDDM-Guu.js ║      6.00 KB ║      2.30 KB ║
+ ║                            assets/ListPoli-CM8Jhg3P.js ║      4.42 KB ║      1.79 KB ║
+ ║                        assets/ListProvinsi-vJCgWzA9.js ║      2.25 KB ║      1.09 KB ║
+ ║                     assets/ListSistemBayar-Bl-hIoXL.js ║      4.85 KB ║      1.93 KB ║
+ ║                           assets/ListTarif-Dt6sp3mD.js ║      3.97 KB ║      1.70 KB ║
+ ║                        assets/ListTindakan-C1govqob.js ║      3.60 KB ║      1.55 KB ║
+ ║                     assets/logo_unik_512px-DpFcEuBw.js ║      0.06 KB ║      0.08 KB ║
+ ║                          assets/MainLayout-CJP1aK0X.js ║      0.36 KB ║      0.27 KB ║
+ ║                 assets/MasterReferencePage-iKt2N79I.js ║      9.32 KB ║      3.22 KB ║
+ ║                            assets/MenuCard-B57kJQG-.js ║      1.94 KB ║      0.95 KB ║
+ ║                        assets/ModuleLayout-CO4gmzrQ.js ║     20.14 KB ║      7.49 KB ║
+ ║                 assets/PatientIdentityForm-GKa3UMyg.js ║      4.32 KB ║      1.93 KB ║
+ ║                   assets/PatientSearchStep-Gy3AtFff.js ║      3.26 KB ║      1.54 KB ║
+ ║                          assets/pendidikan-CR8A6qOf.js ║      0.14 KB ║      0.13 KB ║
+ ║                            assets/Platform-Bw0zhBvJ.js ║      3.20 KB ║      1.45 KB ║
+ ║                      assets/prevent-scroll-CrxMU4Sr.js ║      3.66 KB ║      1.49 KB ║
+ ║                             assets/profesi-Bpwrq_Ys.js ║      0.14 KB ║      0.13 KB ║
+ ║                              assets/QBadge-BRzpq5JM.js ║      0.92 KB ║      0.51 KB ║
+ ║                             assets/QBanner-D93RtA1X.js ║      0.86 KB ║      0.48 KB ║
+ ║                        assets/QBreadcrumbs-rRbbrkRa.js ║      1.89 KB ║      0.88 KB ║
+ ║                               assets/QCard-DHQW3NZF.js ║      0.79 KB ║      0.42 KB ║
+ ║                        assets/QCardActions-C5Up2cii.js ║      0.40 KB ║      0.29 KB ║
+ ║                           assets/QCheckbox-B9kq7Yd3.js ║      0.85 KB ║      0.49 KB ║
+ ║                               assets/QFile-EP-1S3jm.js ║      6.72 KB ║      2.94 KB ║
+ ║                               assets/QForm--rV-Ljk4.js ║      2.28 KB ║      1.07 KB ║
+ ║                               assets/QIcon-BbhM9xfr.js ║      3.40 KB ║      1.54 KB ║
+ ║                     assets/QInfiniteScroll-DcdHYZCG.js ║      6.85 KB ║      2.97 KB ║
+ ║                              assets/QInput-CzuiXrXs.js ║     29.21 KB ║     10.39 KB ║
+ ║                               assets/QItem-Lo-dngJq.js ║     31.12 KB ║     11.18 KB ║
+ ║                             assets/QLayout-1Sa0MGEy.js ║      5.48 KB ║      2.41 KB ║
+ ║                               assets/QList-B2gBv3om.js ║      0.73 KB ║      0.41 KB ║
+ ║                               assets/QPage-DPB2m88m.js ║      0.88 KB ║      0.49 KB ║
+ ║                         assets/QPagination-Cqs60kGd.js ║     34.15 KB ║     11.20 KB ║
+ ║                             assets/QSelect-9BtvGRKO.js ║     37.26 KB ║     12.70 KB ║
+ ║                          assets/QSeparator-BkYS7Uwp.js ║      1.00 KB ║      0.57 KB ║
+ ║                              assets/QSpace-DPbQuWWj.js ║      0.19 KB ║      0.17 KB ║
+ ║                          assets/QTabPanels-GNSMeNQY.js ║     11.76 KB ║      4.68 KB ║
+ ║                             assets/QToggle-DDvJYYWj.js ║      0.63 KB ║      0.40 KB ║
+ ║                            assets/QTooltip-Bb4ZqNJu.js ║      4.60 KB ║      2.07 KB ║
+ ║                           assets/reference-HOk8DpKm.js ║      1.34 KB ║      0.60 KB ║
+ ║                  assets/RegionSearchSelect-iXBHTkoc.js ║      2.91 KB ║      1.31 KB ║
+ ║                 assets/registrasiKunjungan-Cyz5i4eM.js ║      0.76 KB ║      0.38 KB ║
+ ║                  assets/RegistrationReview-DAsaKnII.js ║      0.71 KB ║      0.44 KB ║
+ ║                              assets/render-JuOXdw0L.js ║      0.98 KB ║      0.50 KB ║
+ ║            assets/runtime-core.esm-bundler-C-CJNzRr.js ║     65.05 KB ║     25.15 KB ║
+ ║             assets/runtime-dom.esm-bundler-Dcs7OsAO.js ║     12.58 KB ║      5.41 KB ║
+ ║                   assets/statuskepegawaian-Bw7iRy4L.js ║      0.16 KB ║      0.14 KB ║
+ ║                               assets/touch-BowB9tqj.js ║      0.59 KB ║      0.36 KB ║
+ ║ assets/unik-specialist-reception-wall-sign-D_IHmFxP.js ║      0.08 KB ║      0.10 KB ║
+ ║                           assets/unitkerja-IfS2KS7X.js ║      0.14 KB ║      0.13 KB ║
+ ║                        assets/use-checkbox-C1LifG-9.js ║      3.44 KB ║      1.56 KB ║
+ ║                            assets/use-dark-BHObfh0O.js ║      0.12 KB ║      0.12 KB ║
+ ║                    assets/use-element-size-D1_E2sMS.js ║      0.89 KB ║      0.52 KB ║
+ ║                              assets/use-id-LoymZ4oL.js ║      1.36 KB ║      0.73 KB ║
+ ║                           assets/use-panel-ChBJNfGj.js ║      6.86 KB ║      2.70 KB ║
+ ║                  assets/use-prevent-scroll-DZ1LVE1O.js ║      0.99 KB ║      0.61 KB ║
+ ║                    assets/use-render-cache-CzDBy1a_.js ║      0.25 KB ║      0.17 KB ║
+ ║                     assets/useApi-A8c8Zi5P-CzVgAH_y.js ║      0.17 KB ║      0.15 KB ║
+ ║                    assets/VisitDetailsForm-Cu6_AEIQ.js ║      4.93 KB ║      1.93 KB ║
+ ║                                  assets/vm-CA-b2Y0o.js ║      2.44 KB ║      1.05 KB ║
+ ║                     assets/WilayahListCard-B3XOCbCr.js ║      3.35 KB ║      1.47 KB ║
+ ╟────────────────────────────────────────────────────────╫──────────────╫──────────────╢
+ ║                      assets/DetailPegawai-iYCw4xhu.css ║      0.82 KB ║      0.37 KB ║
+ ║                     assets/DokumenPegawai-C932Cm6W.css ║      0.32 KB ║      0.20 KB ║
+ ║                        assets/FormPegawai-Dukk3kxs.css ║      0.39 KB ║      0.26 KB ║
+ ║                           assets/FormPoli-rq36AC89.css ║      0.05 KB ║      0.07 KB ║
+ ║                    assets/FormSistemBayar-DkMGyj2h.css ║      0.05 KB ║      0.07 KB ║
+ ║                              assets/index-CwG7pbW3.css ║    222.36 KB ║     38.80 KB ║
+ ║                          assets/IndexPage-B2X-spJW.css ║      0.97 KB ║      0.38 KB ║
+ ║                          assets/IndexPage-B7xQ5O5M.css ║      4.30 KB ║      1.25 KB ║
+ ║                          assets/IndexPage-B8LeTnJt.css ║      1.00 KB ║      0.41 KB ║
+ ║                          assets/IndexPage-BgAgcmWl.css ║      0.94 KB ║      0.38 KB ║
+ ║                          assets/IndexPage-Bk-5jxU2.css ║      1.26 KB ║      0.47 KB ║
+ ║                          assets/IndexPage-C-JyFuq-.css ║      5.23 KB ║      1.49 KB ║
+ ║                          assets/IndexPage-CNeQ1V5U.css ║      0.95 KB ║      0.38 KB ║
+ ║                          assets/IndexPage-Cnv_A3Un.css ║      1.00 KB ║      0.41 KB ║
+ ║                          assets/IndexPage-CxYw98kW.css ║      3.93 KB ║      1.00 KB ║
+ ║                          assets/IndexPage-CyykRk7b.css ║      1.00 KB ║      0.41 KB ║
+ ║                          assets/IndexPage-DsKFTzwo.css ║      2.78 KB ║      1.02 KB ║
+ ║                          assets/IndexPage-DYd401TM.css ║      3.82 KB ║      1.01 KB ║
+ ║                          assets/IndexPage-o6Yr93kd.css ║      0.93 KB ║      0.40 KB ║
+ ║                          assets/IndexPage-UHLAqxsA.css ║      1.00 KB ║      0.41 KB ║
+ ║                          assets/IndexPage-UlPAZ6n6.css ║      0.93 KB ║      0.40 KB ║
+ ║                     assets/LauncherHeader-CtalEHKV.css ║      2.31 KB ║      0.69 KB ║
+ ║                       assets/ListDiagnosa-B2LkzhSQ.css ║      1.93 KB ║      0.61 KB ║
+ ║                           assets/ListObat-XbsXPXtO.css ║      1.92 KB ║      0.61 KB ║
+ ║                        assets/ListPegawai-DjrvMfn4.css ║      2.27 KB ║      0.72 KB ║
+ ║                           assets/ListPoli-Bm5TtYBN.css ║      2.30 KB ║      0.71 KB ║
+ ║                    assets/ListSistemBayar-DZ5KHTK0.css ║      2.20 KB ║      0.69 KB ║
+ ║                          assets/ListTarif-BFBzc9cd.css ║      1.92 KB ║      0.61 KB ║
+ ║                       assets/ListTindakan-BicvAkmr.css ║      1.93 KB ║      0.61 KB ║
+ ║                assets/MasterReferencePage-C1RrrLGd.css ║      1.00 KB ║      0.39 KB ║
+ ║                           assets/MenuCard-B0JilVgg.css ║      3.34 KB ║      0.89 KB ║
+ ║                       assets/ModuleLayout-BfoJd9jn.css ║      5.23 KB ║      1.23 KB ║
+ ║                assets/PatientIdentityForm-BwF9kwOF.css ║      0.91 KB ║      0.41 KB ║
+ ║                  assets/PatientSearchStep-lBr5LzIT.css ║      1.67 KB ║      0.55 KB ║
+ ║                 assets/RegistrationReview-DEghwZIt.css ║      0.86 KB ║      0.38 KB ║
+ ║                   assets/VisitDetailsForm-CwPZtJOy.css ║      1.00 KB ║      0.42 KB ║
+ ║                    assets/WilayahListCard-CuK8oxyU.css ║      2.04 KB ║      0.64 KB ║
+ ╟────────────────────────────────────────────────────────╫──────────────╫──────────────╢
+ ║                                             index.html ║      1.38 KB ║      0.52 KB ║
+ ╠════════════════════════════════════════════════════════╬══════════════╬══════════════╣
+ ║                                   Total JS (104 files) ║    856.34 KB ║            - ║
+ ║                                   Total CSS (37 files) ║    286.88 KB ║            - ║
+ ║                                    Total HTML (1 file) ║      1.38 KB ║            - ║
+ ╚════════════════════════════════════════════════════════╩══════════════╩══════════════╝
+
+
+ Build succeeded
+
+ Build mode............. SPA
+ Pkg quasar............. v2.36.0
+ Pkg @quasar/app-vite... v3.10.4
+ Pkg vite............... v8.4.0
+ Debugging.............. no
+ Browser target......... baseline-widely-available
+ =======================
+ Output folder.......... C:\AI Project\klinik\front-klinik\dist\spa
+
+ Tip: Built files are meant to be served over an HTTP server
+      Opening index.html over file:// won't work
+
+ Tip: You can use "quasar serve" command to create a web server,
+      both for testing or production. Type "quasar serve -h" for
+      parameters. Also, an npm script (usually named "start") can
+      be added for deployment environments.
+      If you're using Vue Router "history" mode, don't forget to
+      specify the "--history" parameter: "quasar serve --history"
+

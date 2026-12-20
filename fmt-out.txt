@@ -1,0 +1,18 @@
+﻿Checking formatting...
+Error occurred when checking code style in the above file.
+node.exe : [[31merror[39m] src/pages/pelayanan/IndexPage.vue: SyntaxError: Unexpected closing tag "q-card". It may 
+happen when the tag has already been closed by another tag. For more info see 
+https://www.w3.org/TR/html5/syntax.html#closing-elements-that-have-implied-end-tags (406:7)
+At line:1 char:1
++ & "C:\nvm4w\nodejs/node.exe" "C:\nvm4w\nodejs/node_modules/npm/bin/np ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([[31merror[39...nd-tags (406:7):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[[31merror[39m]   404 |           </div>
+[[31merror[39m]   405 |         </div>
+[[31merror[39m] > 406 |       </q-card>
+[[31merror[39m]       |       ^^^^^^^^^
+[[31merror[39m]   407 |     </div>
+[[31merror[39m]   408 |   </q-page>
+[[31merror[39m]   409 | </template>

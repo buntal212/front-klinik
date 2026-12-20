@@ -1,0 +1,7 @@
+﻿
+C:\AI Project\klinik\front-klinik\src\pages\pelayanan\IndexPage.vue
+  407:5  error  Parsing error: x-invalid-end-tag  vue/no-parsing-error
+  674:3  error  Parsing error: x-invalid-end-tag  vue/no-parsing-error
+
+✖ 2 problems (2 errors, 0 warnings)
+
