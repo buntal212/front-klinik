@@ -250,6 +250,69 @@
                 <div>{{ detailData.patient_address }}</div>
               </div>
             </div>
+
+            <div class="q-mt-md text-subtitle2 text-weight-bold">Identitas Pasien (BPJS/SatuSehat)</div>
+            <div class="detail-grid q-mt-sm">
+              <div>
+                <div class="text-caption text-unik-text-muted">Jenis Kelamin</div>
+                <div>{{ detailData.patient_gender === 'L' ? 'Laki-laki' : detailData.patient_gender === 'P' ? 'Perempuan' : '—' }}</div>
+              </div>
+              <div>
+                <div class="text-caption text-unik-text-muted">Tempat Lahir</div>
+                <div>{{ detailData.birth_place || '—' }}</div>
+              </div>
+              <div>
+                <div class="text-caption text-unik-text-muted">Tanggal Lahir</div>
+                <div v-if="isDateValid(detailData.birth_date)">
+                  {{ formatDate(detailData.birth_date) }}
+                </div>
+                <div v-else>—</div>
+              </div>
+              <div>
+                <div class="text-caption text-unik-text-muted">NIK</div>
+                <div>{{ detailData.patient_nik || '—' }}</div>
+              </div>
+              <div>
+                <div class="text-caption text-unik-text-muted">Email</div>
+                <div>{{ detailData.patient_email || '—' }}</div>
+              </div>
+              <div>
+                <div class="text-caption text-unik-text-muted">IHS / BPJS</div>
+                <div>{{ detailData.ihs_number || '—' }}</div>
+              </div>
+              <div>
+                <div class="text-caption text-unik-text-muted">Status Perkawinan</div>
+                <div>{{ detailData.marital_status || '—' }}</div>
+              </div>
+              <div>
+                <div class="text-caption text-unik-text-muted">Kewarganegaraan</div>
+                <div>{{ detailData.citizenship || '—' }}</div>
+              </div>
+              <div>
+                <div class="text-caption text-unik-text-muted">Pekerjaan</div>
+                <div>{{ detailData.occupation || '—' }}</div>
+              </div>
+              <div>
+                <div class="text-caption text-unik-text-muted">Pendidikan</div>
+                <div>{{ detailData.education || '—' }}</div>
+              </div>
+              <div>
+                <div class="text-caption text-unik-text-muted">Penyakit</div>
+                <div>{{ detailData.deceased_boolean ? `Meninggal ${formatDate(detailData.deceased_date_time)}` : '—' }}</div>
+              </div>
+              <div>
+                <div class="text-caption text-unik-text-muted">Pengurus</div>
+                <div>
+                  {{ detailData.responsible_person || '—' }}
+                  <span v-if="detailData.responsible_person_relation" class="text-caption">
+                    ({{ detailData.responsible_person_relation }})
+                  </span>
+                  <div v-if="detailData.responsible_person_phone" class="text-caption">
+                    {{ detailData.responsible_person_phone }}
+                  </div>
+                </div>
+              </div>
+            </div>
           </q-card-section>
           <q-card-actions align="right">
             <q-btn label="Tutup" color="primary" flat @click="detailOpen = false" />
@@ -563,6 +626,18 @@ function normalizeDetail(raw) {
     patient_gender: raw.patient_gender ?? patient.gender,
     age_label: raw.age_label ?? patient.age_label,
     chief_complaint: raw.chief_complaint ?? patient.chief_complaint,
+    birth_place: raw.birth_place ?? patient.birth_place,
+    birth_date: raw.birth_date ?? patient.birth_date,
+    marital_status: raw.marital_status ?? patient.marital_status,
+    citizenship: raw.citizenship ?? patient.citizenship,
+    ihs_number: raw.ihs_number ?? patient.ihs_number,
+    occupation: raw.occupation ?? patient.occupation,
+    education: raw.education ?? patient.education,
+    responsible_person: raw.responsible_person ?? patient.responsible_person,
+    responsible_person_relation: raw.responsible_person_relation ?? patient.responsible_person_relation,
+    responsible_person_phone: raw.responsible_person_phone ?? patient.responsible_person_phone,
+    deceased_boolean: raw.deceased_boolean ?? patient.deceased_boolean ?? false,
+    deceased_date_time: raw.deceased_date_time ?? patient.deceased_date_time ?? null,
     patient_phone: raw.patient_phone ?? patient.phone,
     patient_address: raw.patient_address ?? patient.address,
     poli: raw.poli ?? null,
