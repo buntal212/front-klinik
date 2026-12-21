@@ -56,11 +56,31 @@
         <q-item-section>Tentukan aturan pelayanan</q-item-section>
       </q-item>
     </q-list-section>
+
+    <q-separator class="q-my-sm" />
+
+    <q-item-label header class="text-weight-bold text-grey-7">Menu Pelayanan</q-item-label>
+    <q-item
+      v-for="item in menus"
+      :key="item.name"
+      clickable
+      v-ripple
+      :active="menu?.name === item.name"
+      active-class="bg-primary text-white"
+      @click="emit('click-menu', item)"
+    >
+      <q-item-section avatar>
+        <q-icon :name="item.icon || 'article'" />
+      </q-item-section>
+      <q-item-section>{{ item.label }}</q-item-section>
+    </q-item>
   </q-list>
 </template>
 
 <script setup>
 import { watch } from 'vue'
+
+const emit = defineEmits(['click-menu', 'history-pasien', 'log-activity'])
 
 const props = defineProps({
   pasien: {
