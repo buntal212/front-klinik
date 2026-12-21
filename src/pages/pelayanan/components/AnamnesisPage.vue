@@ -1,47 +1,38 @@
 <template>
-  <q-page class="py-10">
-    <q-container>
-      <q-row justify="center" align="center" classes="q-gutter-md">
-        <q-col cols="12" sm="8" md="6" class="q-pa-md">
-          <q-card elevation="4" max-width="500px">
-            <q-card-section>
-              <q-icon icon="mdi-medical_information" color="primary" class="q-mr-md" />
-              <span class="headline">Anamnesis Pasien</span>
-            </q-card-section>
+  <q-page class="q-pa-md">
+    <div class="row justify-center">
+      <div class="col-12 col-md-8">
+        <q-card flat bordered>
+          <q-card-section class="row items-center q-gutter-sm">
+            <q-icon name="medical_information" color="primary" size="24px" />
+            <div class="text-h6">Anamnesis Pasien</div>
+          </q-card-section>
 
-            <q-card-content>
-              <q-divider />
+          <q-separator />
 
-              <q-form>
-                <q-item v-for="field in anamnesisFields" :key="field.id" class="mb-3">
-                  <q-item-section type="header">{{ field.label }}</q-item-section>
-                  <q-item-section>
-                    <q-input
-                      v-model="form[field.name]"
-                      :label="field.label"
-                      filled
-                      :type="field.type"
-                      :placeholder="field.placeholder"
-                      :rows="field.rows"
-                      autogrow
-                    />
-                  </q-item-section>
-                </q-item>
-              </q-form>
-            </q-card-content>
+          <q-card-section>
+            <q-form class="q-gutter-y-sm">
+              <q-input
+                v-for="field in anamnesisFields"
+                :key="field.id"
+                v-model="form[field.name]"
+                :label="field.label"
+                outlined
+                :type="field.type"
+                :placeholder="field.placeholder"
+                :rows="field.rows"
+                autogrow
+              />
+            </q-form>
+          </q-card-section>
 
-            <q-card-actions align="right">
-              <q-btn color="primary" @click="simpanAnamnesis">
-                <q-icon icon="save" /> Simpan Anamnesis
-              </q-btn>
-              <q-btn flat @click="dialog = false">
-                <q-icon icon="close" /> Tutup
-              </q-btn>
-            </q-card-actions>
-          </q-card>
-        </q-col>
-      </q-row>
-    </q-container>
+          <q-card-actions align="right" class="q-pa-md">
+            <q-btn color="primary" icon="save" label="Simpan Anamnesis" @click="simpanAnamnesis" />
+            <q-btn flat icon="close" label="Tutup" @click="dialog = false" />
+          </q-card-actions>
+        </q-card>
+      </div>
+    </div>
   </q-page>
 </template>
 
@@ -61,12 +52,12 @@ const dialog = ref(true)
 
 // Form state
 const form = reactive({
-  nama_pasien: props.pasien?.nama || '',
-  no_rm: props.pasien?.noreg || '',
-  umur: props.pasien?.usia_tampil || '',
-  jenis_kelamin: props.pasien?.jenis_kelamin || '',
-  alamat: props.pasien?.alamat || '',
-  keluhan_utama: props.pasien?.keluhan_utama || '',
+  nama_pasien: props.pasien?.patient_name || props.pasien?.patient?.name || props.pasien?.nama || '',
+  no_rm: props.pasien?.patient?.medical_record_number || props.pasien?.norm || '',
+  umur: props.pasien?.usia_tampil || props.pasien?.patient_age || '',
+  jenis_kelamin: props.pasien?.patient?.gender || props.pasien?.jenis_kelamin || '',
+  alamat: props.pasien?.patient_address || props.pasien?.alamat || '',
+  keluhan_utama: props.pasien?.chief_complaint || props.pasien?.keluhan_utama || '',
   riwayat_penyakit: '',
   riwayat_alergi: '',
   riwayat_obat: '',

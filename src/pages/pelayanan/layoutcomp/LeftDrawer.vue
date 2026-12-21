@@ -14,28 +14,28 @@
     <q-list-header class="text-primary">{{ pasien?.nama || 'Pasien' }}</q-list-header>
 
     <q-list-section>
-      <q-item clickable v-close-overlay>
+      <q-item clickable v-close-popup>
         <q-item-section title>No RM</q-item-section>
         <q-item-section>{{ pasien?.noreg || '-' }}</q-item-section>
       </q-item>
     </q-list-section>
 
     <q-list-section>
-      <q-item clickable v-close-overlay>
+      <q-item clickable v-close-popup>
         <q-item-section title>Jenis Kasus</q-item-section>
         <q-item-section>{{ pasien?.kd_jeniskasus || '-' }}</q-item-section>
       </q-item>
     </q-list-section>
 
     <q-list-section>
-      <q-item clickable v-close-overlay>
+      <q-item clickable v-close-popup>
         <q-item-section title>Dokter</q-item-section>
         <q-item-section>{{ pasien?.dokter || '-' }}</q-item-section>
       </q-item>
     </q-list-section>
 
     <q-list-section>
-      <q-item clickable v-close-overlay>
+      <q-item clickable v-close-popup>
         <q-item-section title>Jaminan</q-item-section>
         <q-item-section>{{ pasien?.jaminan || '-' }}</q-item-section>
       </q-item>
@@ -44,14 +44,14 @@
     <q-divider />
 
     <q-list-section>
-      <q-item clickable v-close-overlay>
+      <q-item clickable v-close-popup>
         <q-item-section title>Riwayat</q-item-section>
         <q-item-section>Riwayat Pasien</q-item-section>
       </q-item>
     </q-list-section>
 
     <q-list-section>
-      <q-item clickable v-close-overlay>
+      <q-item clickable v-close-popup>
         <q-item-section label>Aturan</q-item-section>
         <q-item-section>Tentukan aturan pelayanan</q-item-section>
       </q-item>
