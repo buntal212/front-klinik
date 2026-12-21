@@ -11,7 +11,7 @@
     </div>
     <div class="form-grid">
       <q-input
-        :model-value="identity.nik"
+        :model-value="form.nik"
         outlined
         label="NIK (16 digit) *"
         maxlength="16"
@@ -24,36 +24,48 @@
         @blur="nikTouched = true"
       />
       <q-input
-        :model-value="identity.name"
+        v-model="form.ihs_number"
+        outlined
+        label="NIK Kesehatan / IHS (16 digit)"
+        maxlength="16"
+        inputmode="numeric"
+        hide-bottom-space
+        :hint="patient?.ihs_number ? `IHS tersimpan: ${patient.ihs_number}` : ''"
+        :error="attemptedNext && !String(form.ihs_number ?? '').trim()"
+        error-message="NIK Kesehatan wajib diisi (16 digit)."
+        @update:model-value="set('ihs_number', $event)"
+      />
+      <q-input
+        :model-value="form.name"
         outlined
         label="Nama lengkap *"
         hide-bottom-space
-        :error="attemptedNext && !String(identity.name ?? '').trim()"
+        :error="attemptedNext && !String(form.name ?? '').trim()"
         error-message="Nama lengkap wajib diisi."
         @update:model-value="set('name', $event)"
       />
       <q-select
-        :model-value="identity.gender"
+        :model-value="form.gender"
         outlined
         emit-value
         map-options
         label="Jenis kelamin *"
         hide-bottom-space
         :options="genderOptions"
-        :error="attemptedNext && !identity.gender"
+        :error="attemptedNext && !form.gender"
         error-message="Jenis kelamin wajib dipilih."
         @update:model-value="set('gender', $event)"
       />
       <q-input
-        :model-value="identity.birth_place"
+        :model-value="form.birth_place"
         outlined
         label="Tempat lahir"
         @update:model-value="set('birth_place', $event)"
       />
       <DateInput
-        :model-value="identity.birth_date"
+        :model-value="form.birth_date"
         label="Tanggal lahir *"
-        :error="attemptedNext && !identity.birth_date"
+        :error="attemptedNext && !form.birth_date"
         error-message="Tanggal lahir wajib diisi."
         @update:model-value="set('birth_date', $event)"
       />
@@ -82,7 +94,7 @@
 </template>
 
 <script setup>
-import { computed, defineAsyncComponent, ref } from 'vue'
+import { computed, defineAsyncComponent, ref, reactive } from 'vue'
 import { notifyError } from '@/utils/notify'
 
 const DateInput = defineAsyncComponent(() => import('@/components/DateInput.vue'))
@@ -103,9 +115,19 @@ const genderOptions = [
   { label: 'Tidak diketahui', value: 'unknown' },
 ]
 
+// Use reactive form state instead of mutating props directly
+const form = reactive({
+  ihs_number: props.identity?.ihs_number,
+  nik: props.identity?.nik,
+  name: props.identity?.name,
+  gender: props.identity?.gender,
+  birth_place: props.identity?.birth_place,
+  birth_date: props.identity?.birth_date,
+})
+
 const nikError = computed(() => {
   if (!nikTouched.value && !attemptedNext.value) return ''
-  const nik = String(props.identity.nik ?? '').trim()
+  const nik = String(form.nik ?? '').trim()
   if (!nik) return 'NIK wajib diisi.'
   if (!/^\d{16}$/.test(nik)) return `NIK harus 16 digit (saat ini ${nik.length} digit).`
   return ''

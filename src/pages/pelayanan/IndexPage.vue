@@ -1,1124 +1,729 @@
 <template>
-  <q-page class="pelayanan-page">
-    <div class="unik-page-container">
-      <q-breadcrumbs class="pelayanan-breadcrumbs" active-color="primary">
-        <q-breadcrumbs-el label="Beranda" icon="home" to="/" />
-        <q-breadcrumbs-el label="Pelayanan" />
-        <q-breadcrumbs-el label="Daftar Kunjungan" />
-      </q-breadcrumbs>
-
-      <div class="page-header">
-        <div>
-          <h1 class="unik-page-title">Daftar Kunjungan Pelayanan</h1>
-          <p class="unik-page-subtitle">
-            Kelola pemeriksaan, diagnosis, prosedur, dan resep untuk setiap kunjungan pasien.
-          </p>
+  <q-page class="pelayanan-page q-pa-md bg-grey-2">
+    <!-- HEADER & FILTER PENGUNJUNG -->
+    <q-card flat bordered class="q-mb-md">
+      <q-card-section class="row items-center q-col-gutter-sm">
+        <div class="col-12 col-md-4">
+          <div class="text-h6 text-weight-bold text-primary">Pelayanan Pasien</div>
+          <div class="text-caption text-grey-7">Klik pasien untuk membuka layanan klinis</div>
         </div>
-      </div>
-
-      <div class="row q-col-gutter-md q-mb-lg">
-        <div v-for="card in summaryCards" :key="card.label" class="col-12 col-sm-4">
-          <q-card flat bordered class="unik-card">
-            <q-card-section class="row items-center justify-between no-wrap">
-              <div>
-                <div class="summary-label">{{ card.label }}</div>
-                <div class="summary-value">{{ card.value ?? 0 }}</div>
-              </div>
-              <div class="summary-icon" :class="card.toneClass">
-                <q-icon :name="card.icon" size="24px" />
-              </div>
-            </q-card-section>
-          </q-card>
+        <div class="col-12 col-sm-6 col-md-4">
+          <q-input
+            v-model="searchQuery"
+            dense
+            outlined
+            clearable
+            placeholder="Cari nama / No. RM / No. Reg..."
+            debounce="400"
+            @update:model-value="loadVisits(true)"
+          >
+            <template #prepend>
+              <q-icon name="search" />
+            </template>
+          </q-input>
         </div>
-      </div>
+        <div class="col-8 col-sm-4 col-md-3">
+          <q-select
+            v-model="statusFilter"
+            dense
+            outlined
+            emit-value
+            map-options
+            :options="statusOptions"
+            label="Status"
+            @update:model-value="loadVisits(true)"
+          />
+        </div>
+        <div class="col-4 col-sm-2 col-md-1 text-right">
+          <q-btn
+            flat
+            round
+            color="primary"
+            icon="refresh"
+            :loading="pelayanan.isLoading"
+            @click="loadVisits(true)"
+          >
+            <q-tooltip>Refresh</q-tooltip>
+          </q-btn>
+        </div>
+      </q-card-section>
+    </q-card>
 
-      <q-card flat bordered class="unik-card q-mb-md">
-        <q-card-section class="row q-col-gutter-md items-center filter-row">
-          <div class="col-12 col-md-6">
-            <q-input
-              v-model.trim="filters.search"
-              outlined
-              dense
-              clearable
-              debounce="300"
-              label="Cari No. Kunjungan, No. RM, atau nama"
-              @update:model-value="loadPage"
-            >
-              <template #prepend><q-icon name="search" /></template>
-            </q-input>
-          </div>
-          <div class="col-12 col-sm-6 col-xl-2">
-            <DateInput
-              v-model="filters.visit_date_from"
-              dense
-              clearable
-              label="Dari Tanggal"
-              @update:model-value="loadPage(1)"
-            />
-          </div>
-          <div class="col-12 col-sm-6 col-xl-2">
-            <DateInput
-              v-model="filters.visit_date_to"
-              dense
-              clearable
-              label="Sampai Tanggal"
-              @update:model-value="loadPage(1)"
-            />
-          </div>
-          <div class="col-12 col-sm-6 col-xl-2">
-            <q-select
-              v-model="filters.poli_id"
-              outlined
-              dense
-              clearable
-              emit-value
-              map-options
-              option-value="id"
-              option-label="nama_poli"
-              :options="poliOptions"
-              label="Poli"
-              @update:model-value="loadPage(1)"
-            />
-          </div>
-          <div class="col-12 col-sm-6 col-xl-2">
-            <q-select
-              v-model="filters.encounter_status"
-              outlined
-              dense
-              clearable
-              emit-value
-              map-options
-              :options="statusFilterOptions"
-              label="Status Pelayanan"
-              @update:model-value="loadPage(1)"
-            />
-          </div>
-        </q-card-section>
-      </q-card>
-
-      <q-card flat bordered class="unik-card">
-        <q-banner v-if="store.error" class="unik-alert-error q-ma-md" rounded>
-          <template #avatar><q-icon name="error_outline" color="negative" /></template>
-          {{ store.error }}
-          <template #action>
-            <q-btn flat no-caps color="negative" label="Coba Lagi" @click="loadPage(1)" />
-          </template>
-        </q-banner>
-
-        <q-infinite-scroll
-          :offset="140"
-          :disable="!store.hasMore || store.isLoading || store.isLoadingMore"
-          @load="onInfiniteLoad"
+    <!-- DAFTAR PASIEN / KUNJUNGAN -->
+    <q-card flat bordered>
+      <q-linear-progress v-if="pelayanan.isLoading" indeterminate color="primary" />
+      <q-list v-if="pelayanan.items.length" separator>
+        <q-item
+          v-for="item in pelayanan.items"
+          :key="item.noreg || item.id"
+          clickable
+          v-ripple
+          class="q-py-md"
+          @click="bukaPelayanan(item)"
         >
-          <template #loading>
-            <div class="row justify-center q-pa-md">
-              <q-spinner-dots color="primary" size="32px" />
-            </div>
-          </template>
-
-          <div v-if="store.isInitialLoad" class="q-pa-xl text-center">
-            <q-spinner color="primary" size="38px" />
-            <p>Memuat daftar kunjungan...</p>
-          </div>
-
-          <div v-else-if="store.items.length === 0 && !store.error" class="q-pa-xl text-center">
-            <q-icon name="search_off" size="42px" color="unik-text-faint" class="q-mb-sm" />
-            <div class="text-subtitle2">Belum ada kunjungan pelayanan ditemukan.</div>
-            <div class="text-caption q-mt-xs">Coba hapus filter atau kata kunci pencarian.</div>
-          </div>
-
-          <div v-else-if="store.items.length > 0" class="visit-grid q-pa-md">
-            <div
-              v-for="visit in store.items"
-              :key="visit.id"
-              class="visit-card q-card q-shadow-small unik-card"
-              @click="openDetail(visit)"
-            >
-              <div class="visit-card-head">
-                <div class="visit-no">{{ visit.visit_number }}</div>
-                <q-badge :color="statusColor(visit.encounter_status)" class="visit-status">
-                  {{ statusLabel(visit.encounter_status) }}
-                </q-badge>
-              </div>
-
-              <div class="visit-patient">
-                <q-icon name="person" size="18px" color="primary" class="visit-patient-icon" />
-                <div class="visit-patient-text">
-                  <div class="visit-patient-name">
-                    {{ visit.patient_full_name || 'Pasien tidak diketahui' }}
-                  </div>
-                  <div class="visit-patient-meta">
-                    RM {{ visit.medical_record_number || '—' }} · {{ visit.age_label || '—' }}
-                  </div>
-                </div>
-              </div>
-
-              <div class="visit-meta">
-                <div class="row q-gutter-x-sm items-center">
-                  <q-icon name="event" size="16px" color="unik-text-faint" />
-                  <span class="visit-meta-text">
-                    {{ formatDate(visit.visit_date) }} · {{ visit.registration_time }}
-                  </span>
-                </div>
-                <div class="row q-gutter-x-sm items-center q-mt-xs">
-                  <q-icon name="location_on" size="16px" color="unik-text-faint" />
-                  <span class="visit-meta-text">{{
-                    visit.poli?.nama_poli || 'Poli tidak diketahui'
-                  }}</span>
-                </div>
-              </div>
-
+          <q-item-section avatar>
+            <q-avatar color="primary" text-color="white" icon="person" />
+          </q-item-section>
+          <q-item-section>
+            <q-item-label class="text-weight-bold text-subtitle1">
+              {{ item.patient_name || item.patient?.name || item.nama || '-' }}
+            </q-item-label>
+            <q-item-label caption class="row q-gutter-x-md">
+              <span>No. RM: {{ item.patient?.medical_record_number || item.norm || '-' }}</span>
+              <span>No. Reg: {{ item.visit_number || item.noreg || '-' }}</span>
+              <span v-if="item.poli?.nama_poli || item.poli">Unit: {{ item.poli?.nama_poli || item.poli }}</span>
+            </q-item-label>
+          </q-item-section>
+          <q-item-section side>
+            <div class="row items-center q-gutter-sm">
+              <q-badge
+                :color="statusBadgeColor(item.encounter_status)"
+                :label="statusBadgeLabel(item.encounter_status)"
+              />
               <q-btn
-                flat
-                round
+                unelevated
                 dense
-                size="sm"
                 color="primary"
+                label="Layani"
                 icon="medical_services"
-                aria-label="Pemeriksaan"
-                @click.stop="openExamination(visit)"
-              >
-                <q-tooltip>Pemeriksaan</q-tooltip>
-              </q-btn>
+                class="q-px-sm"
+                @click.stop="bukaPelayanan(item)"
+              />
             </div>
-          </div>
-        </q-infinite-scroll>
+          </q-item-section>
+        </q-item>
+      </q-list>
+      <div v-else-if="!pelayanan.isLoading" class="q-pa-xl text-center text-grey-6">
+        <q-icon name="inbox" size="48px" class="q-mb-sm" />
+        <div>Tidak ada data kunjungan pasien</div>
+      </div>
+    </q-card>
+
+    <q-dialog v-model="dialogPelayanan" ref="refDialog" persistent :maximized="true" transition-show="slide-left" transition-hide="slide-right"
+      @show="onShow" @hide="onHide">
+      <q-card square flat class="container-no-header">
+        <q-layout view="lHr Lpr lFf" container class="shadow-2 rounded-borders z-top">
+          <q-header elevated class="bg-primary">
+            <HeaderLayout :pasien="pasienData" @toggle-left-drawer="() => drawer = !drawer" />
+          </q-header>
+
+          <!-- LEFT DRAWER ======================================================================================-->
+          <q-drawer v-model="drawer" elevated bordered show-if-above :width="230">
+            <LeftDrawer :key="pasienData?.noreg" :pasien="pasienData" :menus="filterredMenus" :menu="menu"
+              @click-menu="(val) => menuDiganti(val)" @history-pasien="historyPasien" @log-activity="logActivity" />
+          </q-drawer>
+
+          <!-- RIGHT DRAWER ======================================================================================-->
+          <q-drawer v-model="drawerRight" side="right" show-if-above overlay bordered :width="845" :breakpoint="500" class="overflow-hidden">
+            <RightDrawer :key="`${pasienData?.noreg}-${drawerRight}`" :pasien="pasienData" @close="drawerRight = false" />
+          </q-drawer>
+
+          <!-- LOG ACTIVITY DRAWER ===============================================================================-->
+          <q-drawer v-model="drawerLog" side="right" show-if-above overlay bordered :width="drawerLogWidth" :breakpoint="500">
+            <LogActivityDrawer :key="pasienData?.noreg" :pasien="pasienData" @close="drawerLog = false" />
+          </q-drawer>
+
+          <!-- CONTAINER ============================================================================================-->
+          <q-page-container>
+            <q-page class="contain bg-grey-3">
+
+              <div v-if="loading" class="flex flex-center q-pa-xl">
+                <q-spinner-dots color="primary" size="40px" />
+              </div>
+              <div v-else class="fit relative-position">
+                <div v-if="pasienData?.status === '1' && !isReadOnlyUser"
+                  class="column full-height flex-center absolute-center z-top full-width scroll"
+                  style="background-color: black; opacity: .8;">
+                  <TerimaPasien :key="pasienData" :pasien="pasienData" :store="store" @simpan="onSimpanTerima" @batal="onBatalTerima" />
+                </div>
+                <div v-else-if="(pasienData?.dokter === '' || pasienData?.dokter === null) && !isReadOnlyUser"
+                  class="column full-height flex-center absolute-center z-top full-width"
+                  style="background-color: black; opacity: .9;">
+                  <div class="text-white">
+                    Maaf, DPJP Pasien Ini Belum Ada ... Harap Input DPJP Terlebih dahulu
+                  </div>
+                </div>
+                <div v-else-if="(pasienData?.kd_jeniskasus === '' || pasienData?.kd_jeniskasus === null) && !isReadOnlyUser"
+                  class="column full-height flex-center absolute-center z-top full-width"
+                  style="background-color: black; opacity: .9;">
+                  <div class="text-white">
+                    MAAF, HARAP TENTUKAN DAHULU JENIS KASUS PASIEN
+                  </div>
+                </div>
+                <component v-else :is="menu?.comp" :key="pasienData?.noreg" :pasien="pasienData" :kasus="store?.jnsKasusPasien"
+                  :nakes="nakes" depo="rnp" :is-locked="isReadOnlyUser" />
+              </div>
+
+              <!-- Floating Notification Pojok Kanan Bawah (Sementara & Bisa Di-close) -->
+              <transition name="fade-notif">
+                <div
+                  v-if="showReadOnlyNotf"
+                  class="floating-read-only-notif shadow-5 q-pa-sm rounded-borders no-print"
+                >
+                  <div class="row items-center no-wrap q-gutter-x-sm">
+                    <q-avatar size="32px" color="amber-2" text-color="dark" icon="lock" />
+                    <div class="column">
+                      <div class="text-weight-bold text-negative f-12">
+                        MODE HANYA LIHAT (READ-ONLY)
+                      </div>
+                      <div class="text-caption text-grey-8 f-11" style="max-width: 320px; line-height: 1.2;">
+                        <span v-if="isSa">
+                          Akun Programmer (SA). Mode simpan default MATI. Aktifkan switch di header kanan jika ingin simpan.
+                        </span>
+                        <span v-else-if="isMppRoute">
+                          Akses MPP (Manajer Pelayanan Pasien). Seluruh menu klinis ranap dalam mode Hanya Lihat (Read-Only), kecuali FORM MPP.
+                        </span>
+                        <span v-else-if="isRekamMedikRoute">
+                          Akses Rekam Medis. Seluruh berkas rekam medis ranap dalam mode Hanya Lihat (Read-Only).
+                        </span>
+                        <span v-else-if="isAuditorRoute">
+                          Akses Auditor. Seluruh berkas rekam medis ranap dalam mode Hanya Lihat (Read-Only).
+                        </span>
+                        <span v-else>
+                          Akun bukan Tenaga Kesehatan 1-6. Tombol simpan, ubah, dan hapus dinonaktifkan.
+                        </span>
+                      </div>
+                    </div>
+                    <q-btn flat round dense size="sm" icon="close" color="grey-7" @click="showReadOnlyNotf = false">
+                      <q-tooltip class="bg-dark text-white">Tutup Notifikasi</q-tooltip>
+                    </q-btn>
+                  </div>
+                </div>
+              </transition>
+            </q-page>
+          </q-page-container>
+        </q-layout>
       </q-card>
 
-      <div
-        v-if="store.pagination.total > 0"
-        class="row items-center justify-between q-pa-md text-caption text-unik-text-muted"
-      >
-        <span>Total {{ store.pagination.total }} kunjungan</span>
-      </div>
-
-      <q-dialog v-model="detailOpen">
-        <q-card class="unik-card detail-dialog" style="min-width: 560px; max-width: 92vw">
-          <q-card-section class="row items-center justify-between">
-            <div class="text-h6">Detail Kunjungan</div>
-            <q-btn flat round dense icon="close" @click="detailOpen = false" />
-          </q-card-section>
-          <q-card-section>
-            <q-spinner-dots v-if="detailLoading" color="primary" size="28px" class="q-ma-auto" />
-            <q-banner v-else-if="detailError" class="unik-alert-error rounded">
-              {{ detailError }}
-            </q-banner>
-            <div v-else-if="detailData" class="detail-grid">
-              <div>
-                <div class="text-caption text-unik-text-muted">No. Kunjungan</div>
-                <div>{{ detailData.visit_number || '—' }}</div>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">Tanggal</div>
-                <div v-if="isDateValid(detailData.visit_date)">
-                  {{ formatDate(detailData.visit_date) }}
-                </div>
-                <div v-else>—</div>
-                <div class="text-caption">
-                  Daftar {{ detailData.registration_time || '—' }}
-                </div>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">Pasien</div>
-                <div>{{ detailData.patient_full_name || 'Pasien tidak diketahui' }}</div>
-                <div class="text-caption">
-                  RM {{ detailData.medical_record_number || '—' }} · {{ detailData.age_label || '—' }}
-                </div>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">Poli</div>
-                <div>{{ detailData.poli?.nama_poli || 'Poli tidak diketahui' }}</div>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">Status</div>
-                <q-badge :color="statusColor(detailData.encounter_status)">
-                  {{ statusLabel(detailData.encounter_status) }}
-                </q-badge>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">Diagnosis</div>
-                <div>
-                  {{ detailData.diagnoses.length ? detailData.diagnoses.map((d) => `${d.kode_icd ? d.kode_icd + ' ' : ''}${d.nama_diagnosa}`).join(', ') : '—' }}
-                </div>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">Kontak</div>
-                <div>{{ detailData.patient_phone || '—' }}</div>
-              </div>
-              <div v-if="detailData.patient_address">
-                <div class="text-caption text-unik-text-muted">Alamat</div>
-                <div>{{ detailData.patient_address }}</div>
-              </div>
-            </div>
-
-            <div class="q-mt-md text-subtitle2 text-weight-bold">Identitas Pasien (BPJS/SatuSehat)</div>
-            <div class="detail-grid q-mt-sm">
-              <div>
-                <div class="text-caption text-unik-text-muted">Jenis Kelamin</div>
-                <div>{{ detailData.patient_gender === 'L' ? 'Laki-laki' : detailData.patient_gender === 'P' ? 'Perempuan' : '—' }}</div>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">Tempat Lahir</div>
-                <div>{{ detailData.birth_place || '—' }}</div>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">Tanggal Lahir</div>
-                <div v-if="isDateValid(detailData.birth_date)">
-                  {{ formatDate(detailData.birth_date) }}
-                </div>
-                <div v-else>—</div>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">NIK</div>
-                <div>{{ detailData.patient_nik || '—' }}</div>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">Email</div>
-                <div>{{ detailData.patient_email || '—' }}</div>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">IHS / BPJS</div>
-                <div>{{ detailData.ihs_number || '—' }}</div>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">Status Perkawinan</div>
-                <div>{{ detailData.marital_status || '—' }}</div>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">Kewarganegaraan</div>
-                <div>{{ detailData.citizenship || '—' }}</div>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">Pekerjaan</div>
-                <div>{{ detailData.occupation || '—' }}</div>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">Pendidikan</div>
-                <div>{{ detailData.education || '—' }}</div>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">Penyakit</div>
-                <div>{{ detailData.deceased_boolean ? `Meninggal ${formatDate(detailData.deceased_date_time)}` : '—' }}</div>
-              </div>
-              <div>
-                <div class="text-caption text-unik-text-muted">Pengurus</div>
-                <div>
-                  {{ detailData.responsible_person || '—' }}
-                  <span v-if="detailData.responsible_person_relation" class="text-caption">
-                    ({{ detailData.responsible_person_relation }})
-                  </span>
-                  <div v-if="detailData.responsible_person_phone" class="text-caption">
-                    {{ detailData.responsible_person_phone }}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </q-card-section>
-          <q-card-actions align="right">
-            <q-btn label="Tutup" color="primary" flat @click="detailOpen = false" />
-          </q-card-actions>
-        </q-card>
-      </q-dialog>
-
-      <q-dialog v-model="examOpen">
-        <q-card class="unik-card exam-dialog" style="min-width: 640px; max-width: 94vw">
-          <q-card-section class="row items-center justify-between">
-            <div class="text-h6">Form Pemeriksaan</div>
-            <q-btn flat round dense icon="close" :disable="examLoading" @click="examOpen = false" />
-          </q-card-section>
-          <q-card-section>
-            <q-banner v-if="examFormError" class="unik-alert-error rounded q-mb-md">
-              {{ examFormError }}
-            </q-banner>
-            <div class="row q-col-gutter-sm">
-              <div class="col-6 col-md-4">
-                <q-input v-model.number="examForm.vital_signs.systolic" outlined dense label="Sistolik" type="number" />
-              </div>
-              <div class="col-6 col-md-4">
-                <q-input v-model.number="examForm.vital_signs.diastolic" outlined dense label="Diastolik" type="number" />
-              </div>
-              <div class="col-6 col-md-4">
-                <q-input v-model.number="examForm.vital_signs.heart_rate" outlined dense label="Nadi" type="number" />
-              </div>
-              <div class="col-6 col-md-4">
-                <q-input v-model.number="examForm.vital_signs.temperature" outlined dense label="Suhu (°C)" type="number" />
-              </div>
-              <div class="col-6 col-md-4">
-                <q-input v-model.number="examForm.vital_signs.respiratory_rate" outlined dense label="RR" type="number" />
-              </div>
-              <div class="col-6 col-md-4">
-                <q-input v-model.number="examForm.vital_signs.spo2" outlined dense label="SpO2 (%)" type="number" />
-              </div>
-            </div>
-            <q-input
-              v-model="examForm.subjective"
-              outlined
-              dense
-              class="q-mt-md"
-              label="Subjektif"
-              type="textarea"
-              rows="2"
-            />
-            <q-input
-              v-model="examForm.objective"
-              outlined
-              dense
-              class="q-mt-md"
-              label="Objektif"
-              type="textarea"
-              rows="2"
-            />
-            <q-input
-              v-model="examForm.assessment"
-              outlined
-              dense
-              class="q-mt-md"
-              label="Diagnosis"
-              type="textarea"
-              rows="2"
-            />
-            <q-select
-              v-model="examForm.diagnoses"
-              outlined
-              dense
-              multiple
-              emit-value
-              map-options
-              :options="diagnosaOptions"
-              option-value="id"
-              option-label="nama_diagnosa"
-              label="Diagnosis"
-              class="q-mt-md"
-            />
-            <q-select
-              v-model="examForm.procedures"
-              outlined
-              dense
-              multiple
-              emit-value
-              map-options
-              :options="tindakanOptions"
-              option-value="id"
-              option-label="nama_tindakan"
-              label="Prosedur"
-              class="q-mt-md"
-            />
-            <q-select
-              v-model="examForm.prescriptions"
-              outlined
-              dense
-              multiple
-              emit-value
-              map-options
-              :options="obatOptions"
-              option-value="id"
-              option-label="nama_obat"
-              label="Resep"
-              class="q-mt-md"
-            />
-            <q-input
-              v-model="examForm.plan"
-              outlined
-              dense
-              class="q-mt-md"
-              label="Rencana"
-              type="textarea"
-              rows="2"
-            />
-            <q-checkbox v-model="examForm.finish_encounter" label="Selesaikan kunjungan" class="q-mt-md" />
-          </q-card-section>
-          <q-card-actions align="right">
-            <q-btn label="Batal" flat @click="examOpen = false" />
-            <q-btn
-              label="Simpan"
-              color="primary"
-              :loading="examLoading"
-              @click="saveExamination"
-            />
-          </q-card-actions>
-        </q-card>
-      </q-dialog>
-    </div>
+      <!-- DIALOG PERINGATAN NILAI KRITIS LABORATORIUM -->
+      <DialogLabKritis
+        v-model="dialogLabKritisOpen"
+        :pasien="pasienData"
+        :critical-items="criticalLabItems"
+        :time-info="criticalTimeInfo"
+        @buka-konsul="onBukaKonsulDariDialog"
+        @buka-penunjang="onBukaPenunjangDariDialog"
+      />
+    </q-dialog>
   </q-page>
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+// eslint-disable-next-line no-unused-vars
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch, watchEffect } from 'vue'
+
 import { usePelayananStore } from '@/stores/pelayanan/pelayanan'
-import { errorMessage } from '@/utils/notify'
-import { api } from '@/boot/axios'
-import DateInput from '@/components/DateInput.vue'
+import useLayanan from './useLayanan'
+const TerimaPasien = defineAsyncComponent(() => import('./components/TerimaPasien.vue'))
+const HeaderLayout = defineAsyncComponent(() => import('./layoutcomp/HeaderLayout.vue'))
+const LeftDrawer = defineAsyncComponent(() => import('./layoutcomp/LeftDrawer.vue'))
+const RightDrawer = defineAsyncComponent(() => import('./layoutcomp/RightDrawer.vue'))
+const LogActivityDrawer = defineAsyncComponent(() => import('./layoutcomp/LogActivityDrawer.vue'))
+const DialogLabKritis = defineAsyncComponent(() => import('./components/DialogLabKritis.vue'))
 
-const store = usePelayananStore()
+const pelayanan = usePelayananStore()
+// auth removed - useLayanan store handles authentication
 
-const filters = reactive({
-  search: '',
-  visit_date_from: '',
-  visit_date_to: '',
-  poli_id: null,
-  encounter_status: null,
+const drawer = ref(false)
+const drawerRight = ref(false)
+const drawerLog = ref(false)
+const drawerLogWidth = computed(() => {
+  return window.innerWidth * 0.9
 })
 
-const detailOpen = ref(false)
-const detailLoading = ref(false)
-const detailError = ref('')
-const detailData = ref(null)
-
-const examOpen = ref(false)
-const examLoading = ref(false)
-const examFormError = ref('')
-
-const examForm = reactive({
-  visit_id: null,
-  vital_signs: {
-    systolic: '',
-    diastolic: '',
-    heart_rate: '',
-    temperature: '',
-    respiratory_rate: '',
-    spo2: '',
-    weight: '',
-    height: '',
+const props = defineProps({
+  pasien: {
+    type: Object,
+    default: null
   },
-  subjective: '',
-  objective: '',
-  assessment: '',
-  plan: '',
-  diagnoses: [],
-  procedures: [],
-  prescriptions: [],
-  finish_encounter: false,
+  loading: {
+    type: Boolean,
+    default: false
+  }
 })
 
-const poliOptions = ref([])
-const diagnosaOptions = ref([])
-const tindakanOptions = ref([])
-const tarifOptions = ref([])
-const obatOptions = ref([])
-const statusFilterOptions = [
+const { auth, filterredMenus, menu, store, nakes, isNakesValid, isMppRoute, isRekamMedikRoute, isAuditorRoute, menuDiganti } = useLayanan(props.pasien)
+
+const dialogPelayanan = ref(false)
+const selectedPasien = ref(null)
+const searchQuery = ref('')
+const statusFilter = ref('')
+const statusOptions = [
+  { label: 'Semua Status', value: '' },
   { label: 'Terjadwal', value: 'planned' },
   { label: 'Tiba', value: 'arrived' },
-  { label: 'Dalam Proses', value: 'in-progress' },
+  { label: 'Sedang Dilayani', value: 'in-progress' },
   { label: 'Selesai', value: 'finished' },
 ]
 
-const summaryCards = computed(() => [
-  {
-    label: 'Total',
-    value: store.summary.total,
-    icon: 'list_alt',
-    toneClass: 'tone-total',
-  },
-  {
-    label: 'Terjadwal',
-    value: store.summary.planned,
-    icon: 'event_available',
-    toneClass: 'tone-planned',
-  },
-  {
-    label: 'Tiba',
-    value: store.summary.arrived,
-    icon: 'done_outline',
-    toneClass: 'tone-arrived',
-  },
-  {
-    label: 'Dalam Proses',
-    value: store.summary['in-progress'],
-    icon: 'schedule',
-    toneClass: 'tone-progress',
-  },
-  {
-    label: 'Selesai',
-    value: store.summary.finished,
-    icon: 'check_circle',
-    toneClass: 'tone-finished',
-  },
-])
-
-const STATUS_LABELS = {
-  planned: 'Terjadwal',
-  arrived: 'Tiba',
-  'in-progress': 'Dalam Proses',
-  finished: 'Selesai',
-}
-
-function statusColor(status) {
-  switch (status) {
-    case 'planned':
-      return 'blue'
-    case 'arrived':
-      return 'primary'
-    case 'in-progress':
-      return 'orange'
-    case 'finished':
-      return 'positive'
-    default:
-      return 'grey'
+function statusBadgeColor(status) {
+  const map = {
+    planned: 'grey-7',
+    arrived: 'orange',
+    'in-progress': 'primary',
+    finished: 'positive',
   }
+  return map[status] || 'grey-6'
 }
 
-function statusLabel(status) {
-  return STATUS_LABELS[status] || status || 'Unknown'
-}
-
-function isDateValid(value) {
-  if (value === null || value === undefined || value === '') return false
-  const date = value instanceof Date ? value : new Date(value)
-  return !Number.isNaN(date.getTime())
-}
-
-function formatDate(value) {
-  if (value === null || value === undefined || value === '') return '—'
-  const date = value instanceof Date ? value : new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  try {
-    return new Intl.DateTimeFormat('id-ID', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }).format(date)
-  } catch {
-    return '—'
+function statusBadgeLabel(status) {
+  const map = {
+    planned: 'Terjadwal',
+    arrived: 'Tiba',
+    'in-progress': 'Dilayani',
+    finished: 'Selesai',
   }
+  return map[status] || status || '-'
 }
 
-function loadPage() {
-  store.fetchVisits({
-    reset: true,
-    search: filters.search,
-    visit_date_from: filters.visit_date_from,
-    visit_date_to: filters.visit_date_to,
-    poli_id: filters.poli_id,
-    encounter_status: filters.encounter_status,
+const pasienData = computed(() => props.pasien || selectedPasien.value)
+
+function loadVisits(reset = true) {
+  pelayanan.fetchVisits({
+    reset,
+    search: searchQuery.value,
+    encounter_status: statusFilter.value,
   })
 }
 
-function onInfiniteLoad(_index, done) {
-  store.fetchVisits({
-    reset: false,
-    search: filters.search,
-    visit_date_from: filters.visit_date_from,
-    visit_date_to: filters.visit_date_to,
-    poli_id: filters.poli_id,
-    encounter_status: filters.encounter_status,
-  }).catch(() => {}).finally(() => {
-    done(!store.hasMore)
-  })
+function bukaPelayanan(item) {
+  selectedPasien.value = item
+  dialogPelayanan.value = true
 }
 
-function normalizeDetail(raw) {
-  if (!raw) return null
-  const patient = raw.patient ?? {}
-  return {
-    id: raw.id,
-    visit_number: raw.visit_number,
-    // accept both raw model (datetime/string) and mapped list shape
-    visit_date: raw.visit_date,
-    registration_time: raw.registration_time,
-    visit_type: raw.visit_type,
-    visit_method: raw.visit_method,
-    registration_status: raw.registration_status,
-    encounter_status: raw.encounter_status,
-    medical_record_number: raw.medical_record_number ?? patient.medical_record_number,
-    patient_full_name: raw.patient_full_name ?? patient.name,
-    patient_nik: raw.patient_nik ?? patient.nik,
-    patient_nik_masked: raw.patient_nik_masked,
-    patient_gender: raw.patient_gender ?? patient.gender,
-    age_label: raw.age_label ?? patient.age_label,
-    chief_complaint: raw.chief_complaint ?? patient.chief_complaint,
-    birth_place: raw.birth_place ?? patient.birth_place,
-    birth_date: raw.birth_date ?? patient.birth_date,
-    marital_status: raw.marital_status ?? patient.marital_status,
-    citizenship: raw.citizenship ?? patient.citizenship,
-    ihs_number: raw.ihs_number ?? patient.ihs_number,
-    occupation: raw.occupation ?? patient.occupation,
-    education: raw.education ?? patient.education,
-    responsible_person: raw.responsible_person ?? patient.responsible_person,
-    responsible_person_relation: raw.responsible_person_relation ?? patient.responsible_person_relation,
-    responsible_person_phone: raw.responsible_person_phone ?? patient.responsible_person_phone,
-    deceased_boolean: raw.deceased_boolean ?? patient.deceased_boolean ?? false,
-    deceased_date_time: raw.deceased_date_time ?? patient.deceased_date_time ?? null,
-    patient_phone: raw.patient_phone ?? patient.phone,
-    patient_address: raw.patient_address ?? patient.address,
-    poli: raw.poli ?? null,
-    practitioner: raw.practitioner ?? null,
-    payer: raw.payer ?? null,
-    examination: raw.examination ?? null,
-    diagnoses: (raw.diagnoses || []).map((d) => ({
-      id: d.id ?? d.diagnosa_id,
-      nama_diagnosa: d.nama_diagnosa ?? d.name ?? '',
-      kode_icd: d.kode_icd ?? '',
-    })),
-    procedures: (raw.procedures || []).map((p) => ({
-      id: p.id ?? p.tindakan_id,
-      nama_tindakan: p.nama_tindakan ?? p.name ?? '',
-      kode_icd9: p.kode_icd9 ?? '',
-    })),
-    prescriptions: (raw.prescriptions || []).map((p) => ({
-      id: p.id ?? p.obat_id,
-      nama_obat: p.nama_obat ?? p.name ?? '',
-      satuan: p.satuan ?? '',
-    })),
-  }
+function historyPasien() {
+  drawerRight.value = !drawerRight.value
 }
 
-async function openDetail(row) {
-  detailOpen.value = true
-  detailLoading.value = true
-  detailError.value = ''
-  detailData.value = null
-  try {
-    detailData.value = normalizeDetail(await store.fetchDetail(row.id))
-  } catch (error) {
-    detailError.value = errorMessage(error, 'Detail kunjungan gagal dimuat.')
-  } finally {
-    detailLoading.value = false
-  }
-}
-
-async function saveExamination() {
-  if (!examOpen.value) return
-  examLoading.value = true
-  examFormError.value = ''
-  try {
-    const visitId = examForm.visit_id
-    await store.saveExamination(visitId, {
-      vital_signs: examForm.vital_signs,
-      subjective: examForm.subjective,
-      objective: examForm.objective,
-      assessment: examForm.assessment,
-      plan: examForm.plan,
-      diagnoses: examForm.diagnoses.map((id) => ({
-        diagnosa_id: id,
-        jenis: 'primary',
-        catatan: null,
-      })),
-      procedures: examForm.procedures.map((id) => ({
-        tindakan_id: id,
-        jumlah: 1,
-        catatan: null,
-      })),
-      prescriptions: examForm.prescriptions.map((id) => ({
-        obat_id: id,
-        jumlah: 1,
-        aturan_pakai: '',
-        catatan: null,
-      })),
-      finish_encounter: examForm.finish_encounter,
-    })
-    examOpen.value = false
-  } catch (error) {
-    examFormError.value = errorMessage(error, 'Pemeriksaan gagal disimpan.')
-  } finally {
-    examLoading.value = false
-  }
-}
-
-async function openExamination(visit) {
-  examOpen.value = true
-  examLoading.value = true
-  examFormError.value = ''
-  examForm.visit_id = visit.id
-  examForm.diagnoses = []
-  examForm.procedures = []
-  examForm.prescriptions = []
-  examForm.vital_signs = {
-    systolic: '',
-    diastolic: '',
-    heart_rate: '',
-    temperature: '',
-    respiratory_rate: '',
-    spo2: '',
-    weight: '',
-    height: '',
-  }
-  examForm.subjective = ''
-  examForm.objective = ''
-  examForm.assessment = ''
-  examForm.plan = ''
-  examForm.finish_encounter = false
-
-  try {
-    const detail = await store.fetchDetail(visit.id)
-    const exam = detail?.examination ?? detail
-    examForm.subjective = exam?.subjective || ''
-    examForm.objective = exam?.objective || ''
-    examForm.assessment = exam?.assessment || ''
-    examForm.plan = exam?.plan || ''
-    examForm.finish_encounter = detail?.encounter_status === 'finished'
-    const examination = exam?.vital_signs ? exam : (detail?.examination ?? null)
-    if (examination?.vital_signs) {
-      examForm.vital_signs = {
-        systolic: examination.vital_signs.systolic ?? '',
-        diastolic: examination.vital_signs.diastolic ?? '',
-        heart_rate: examination.vital_signs.heart_rate ?? '',
-        temperature: examination.vital_signs.temperature ?? '',
-        respiratory_rate: examination.vital_signs.respiratory_rate ?? '',
-        spo2: examination.vital_signs.spo2 ?? '',
-        weight: examination.vital_signs.weight ?? '',
-        height: examination.vital_signs.height ?? '',
-      }
-    }
-    examForm.diagnoses = (detail?.diagnoses || []).map((d) => d.id ?? d.diagnosa_id).filter(Boolean)
-    examForm.procedures = (detail?.procedures || []).map((p) => p.id ?? p.tindakan_id).filter(Boolean)
-    examForm.prescriptions = (detail?.prescriptions || []).map((p) => p.id ?? p.obat_id).filter(Boolean)
-  } catch (error) {
-    examFormError.value = errorMessage(error, 'Data pemeriksaan gagal dimuat.')
-    examOpen.value = false
-  } finally {
-    examLoading.value = false
-  }
+function logActivity() {
+  drawerLog.value = !drawerLog.value
 }
 
 onMounted(() => {
-  loadPage()
+  loadVisits(true)
+})
 
-  // Fetch options if not loaded
-  if (poliOptions.value.length === 0) {
-    // Fetch poli options
-    api.get('/master/poli', { params: { is_active: true, per_page: 100 } })
-      .then((resp) => {
-        poliOptions.value = resp.data.data || resp.data
-      })
-      .catch(() => {})
+const isSa = computed(() => auth?.user?.username === 'sa')
 
-    // Fetch diagnosa options
-    api.get('/master/diagnosa', { params: { is_active: true, per_page: 100 } })
-      .then((resp) => {
-        diagnosaOptions.value = resp.data.data || resp.data
-      })
-      .catch(() => {})
+const isMppForm = computed(() => {
+  return menu.value?.name === 'mpp-page' || menu.value?.mpp === true || menu.value?.name === 'mpp'
+})
 
-    // Fetch tindakan options
-    api.get('/master/tindakan', { params: { is_active: true, per_page: 100 } })
-      .then((resp) => {
-        tindakanOptions.value = resp.data.data || resp.data
-      })
-      .catch(() => {})
+const isReadOnlyUser = computed(() => {
+  // 1. Khusus user 'sa' (Programmer): default hanya lihat, kecuali mode simpan diaktifkan
+  if (isSa.value) {
+    return !store.saEditMode
+  }
 
-    // Fetch tarif options
-    api.get('/master/tarif', { params: { is_active: true, per_page: 100 } })
-      .then((resp) => {
-        tarifOptions.value = resp.data.data || resp.data
-      })
-      .catch(() => {})
+  // 2. Khusus di rute MPP:
+  // Petugas MPP di DB kdgroupnakes = '2' (perawat), tapi di ranap hanya bisa lihat (Read-Only)
+  // TERKECUALI Form Mereka sendiri (FORM MPP) mereka bisa simpan!
+  if (isMppRoute.value) {
+    if (isMppForm.value) {
+      return false // BISA SIMPAN DI FORM MPP!
+    }
+    return true // READ-ONLY untuk menu ranap lainnya
+  }
 
-    // Fetch obat options
-    api.get('/master/obat', { params: { is_active: true, per_page: 100 } })
-      .then((resp) => {
-        obatOptions.value = resp.data.data || resp.data
-      })
-      .catch(() => {})
+  // 3. Khusus di rute Rekam Medik & Auditor:
+  if (isRekamMedikRoute.value || isAuditorRoute.value) {
+    return true // READ-ONLY untuk seluruh rekam medis ranap
+  }
+
+  // 4. User reguler ranap: hanya nakes 1..6 yang bisa simpan/edit
+  return !isNakesValid.value
+})
+
+provide('isReadOnlyRanap', isReadOnlyUser)
+
+const contentContainerRef = ref(null)
+let lockObserver = null
+
+const showReadOnlyNotf = ref(false)
+let readOnlyNotifTimer = null
+
+function triggerReadOnlyNotif() {
+  if (!isReadOnlyUser.value) {
+    showReadOnlyNotf.value = false
+    return
+  }
+  showReadOnlyNotf.value = true
+  if (readOnlyNotifTimer) clearTimeout(readOnlyNotifTimer)
+  // Otomatis hilang sendiri setelah 5 detik
+  readOnlyNotifTimer = setTimeout(() => {
+    showReadOnlyNotf.value = false
+  }, 5000)
+}
+
+function applyLockToElements(container) {
+  if (!container || !isReadOnlyUser.value) return
+
+  const btns = container.querySelectorAll('button, .q-btn')
+  btns.forEach(btn => {
+    // Pengecualian: tombol tab, pagination, close, atau print
+    if (
+      btn.classList.contains('q-tab') ||
+      btn.closest('.q-tabs') ||
+      btn.closest('.q-pagination') ||
+      btn.classList.contains('close-btn') ||
+      btn.querySelector('.icon-mat-print') ||
+      btn.classList.contains('btn-print')
+    ) {
+      return
+    }
+
+    const isSubmit = btn.getAttribute('type') === 'submit'
+    const hasSaveIcon = btn.querySelector('.icon-mat-save, [class*="save"]')
+    const hasDeleteIcon = btn.querySelector('.icon-mat-delete, [class*="delete"], [class*="trash"]')
+    const hasEditIcon = btn.querySelector('.icon-mat-edit, [class*="edit"]')
+    const hasAddIcon = btn.querySelector('.icon-mat-add, .icon-mat-post_add')
+
+    const text = (btn.textContent || '').trim().toLowerCase()
+    const actionWords = ['simpan', 'save', 'update', 'hapus', 'delete', 'tambah', 'batal', 'reset']
+    const hasActionText = actionWords.some(w => text.startsWith(w) || text === w)
+
+    if (isSubmit || hasSaveIcon || hasDeleteIcon || hasEditIcon || hasAddIcon || hasActionText) {
+      btn.style.setProperty('display', 'none', 'important')
+      btn.style.setProperty('pointer-events', 'none', 'important')
+    }
+  })
+
+  // Sembunyikan elemen ikon delete/trash murni (misal q-icon dengan @click)
+  const delIcons = container.querySelectorAll('.icon-mat-delete, .icon-mat-delete_forever, .icon-mat-delete_outline, .icon-mat-delete_sweep, .q-icon[name*="delete"], .q-icon[name*="trash"], [class*="delete"].cursor-pointer')
+  delIcons.forEach(icon => {
+    icon.style.setProperty('display', 'none', 'important')
+    icon.style.setProperty('pointer-events', 'none', 'important')
+  })
+}
+
+function startLockObserver() {
+  if (!isReadOnlyUser.value || !contentContainerRef.value) return
+  applyLockToElements(contentContainerRef.value)
+
+  if (lockObserver) lockObserver.disconnect()
+  lockObserver = new MutationObserver(() => {
+    if (contentContainerRef.value && isReadOnlyUser.value) {
+      applyLockToElements(contentContainerRef.value)
+    }
+  })
+
+  lockObserver.observe(contentContainerRef.value, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['class', 'style', 'disabled']
+  })
+}
+
+onMounted(() => {
+  if (isReadOnlyUser.value) {
+    nextTick(() => {
+      startLockObserver()
+      triggerReadOnlyNotif()
+    })
   }
 })
+
+watch(() => isReadOnlyUser.value, (newVal) => {
+  if (newVal) {
+    nextTick(() => {
+      startLockObserver()
+      triggerReadOnlyNotif()
+    })
+  } else {
+    showReadOnlyNotf.value = false
+    if (lockObserver) {
+      lockObserver.disconnect()
+    }
+  }
+})
+
+watch(() => menu.value, () => {
+  if (isReadOnlyUser.value) {
+    nextTick(() => {
+      if (contentContainerRef.value) {
+        applyLockToElements(contentContainerRef.value)
+      }
+    })
+    const delays = [50, 150, 300, 600, 1000]
+    delays.forEach(d => {
+      setTimeout(() => {
+        if (contentContainerRef.value && isReadOnlyUser.value) {
+          applyLockToElements(contentContainerRef.value)
+        }
+      }, d)
+    })
+  }
+})
+
+onBeforeUnmount(() => {
+  if (lockObserver) {
+    lockObserver.disconnect()
+  }
+})
+
+const emit = defineEmits(['layanan-closed'])
+
+const dialogLabKritisOpen = ref(false)
+
+// Hitung data hasil lab kritis (L / H)
+const criticalLabItems = computed(() => {
+  const items = []
+  const laborats = props.pasien?.laborats ?? []
+
+  laborats.forEach(order => {
+    const details = order.details ?? []
+    details.forEach(d => {
+      const flag = String(d.rs27 || '').trim().toUpperCase()
+      if (flag === 'L' || flag === 'H' || flag === 'LL' || flag === 'HH' || flag.includes('KRITIS')) {
+        const waktuHasil = d.rs29 || d.rs3 || order.tgl_order || order.tgl_permintaan
+        let parsedDate = null
+        if (waktuHasil) {
+          parsedDate = new Date(waktuHasil.replace(/-/g, '/'))
+        }
+
+        let timeAgo = ''
+        if (parsedDate && !isNaN(parsedDate.getTime())) {
+          const now = new Date()
+          const diffMin = Math.max(0, Math.floor((now - parsedDate) / (1000 * 60)))
+          const diffHr = Math.floor(diffMin / 60)
+          if (diffMin < 60) {
+            timeAgo = `${diffMin} mnt lalu`
+          } else if (diffHr < 24) {
+            timeAgo = `${diffHr} jam ${diffMin % 60} mnt lalu`
+          } else {
+            timeAgo = `${Math.floor(diffHr / 24)} hari lalu`
+          }
+        }
+
+        items.push({
+          nota: order.nota,
+          pemeriksaan: d.pemeriksaanlab?.rs2 || d.rs4 || 'Pemeriksaan Lab',
+          hasil: d.rs21,
+          flag: flag,
+          satuan: d.pemeriksaanlab?.satuan || '',
+          nilaiNormal: d.pemeriksaanlab?.nilainormal || '',
+          waktuHasil: waktuHasil,
+          waktuHasilParsed: parsedDate,
+          timeAgo
+        })
+      }
+    })
+  })
+
+  // Periksa juga laboratold jika ada
+  const laboratold = props.pasien?.laboratold ?? []
+  laboratold.forEach(d => {
+    const flag = String(d.rs27 || '').trim().toUpperCase()
+    if (flag === 'L' || flag === 'H' || flag === 'LL' || flag === 'HH' || flag.includes('KRITIS')) {
+      const already = items.some(it => it.nota === d.rs2 && it.pemeriksaan === (d.pemeriksaanlab?.rs2 || d.rs4))
+      if (!already) {
+        const waktuHasil = d.rs29 || d.rs3
+        let parsedDate = null
+        if (waktuHasil) {
+          parsedDate = new Date(waktuHasil.replace(/-/g, '/'))
+        }
+
+        let timeAgo = ''
+        if (parsedDate && !isNaN(parsedDate.getTime())) {
+          const now = new Date()
+          const diffMin = Math.max(0, Math.floor((now - parsedDate) / (1000 * 60)))
+          const diffHr = Math.floor(diffMin / 60)
+          if (diffMin < 60) {
+            timeAgo = `${diffMin} mnt lalu`
+          } else if (diffHr < 24) {
+            timeAgo = `${diffHr} jam ${diffMin % 60} mnt lalu`
+          } else {
+            timeAgo = `${Math.floor(diffHr / 24)} hari lalu`
+          }
+        }
+
+        items.push({
+          nota: d.rs2,
+          pemeriksaan: d.pemeriksaanlab?.rs2 || d.rs4 || 'Pemeriksaan Lab',
+          hasil: d.rs21,
+          flag: flag,
+          satuan: d.pemeriksaanlab?.satuan || '',
+          nilaiNormal: d.pemeriksaanlab?.nilainormal || '',
+          waktuHasil: waktuHasil,
+          waktuHasilParsed: parsedDate,
+          timeAgo
+        })
+      }
+    }
+  })
+
+  // Urutkan paling baru
+  items.sort((a, b) => {
+    const timeA = a.waktuHasilParsed ? a.waktuHasilParsed.getTime() : 0
+    const timeB = b.waktuHasilParsed ? b.waktuHasilParsed.getTime() : 0
+    return timeB - timeA
+  })
+
+  return items
+})
+
+const criticalTimeInfo = computed(() => {
+  if (!criticalLabItems.value.length) {
+    return {
+      minutes: 0,
+      hours: 0,
+      text: '-',
+      isOverdue: false,
+      remaining: 0,
+      latestTime: '-'
+    }
+  }
+
+  const latest = criticalLabItems.value[0]
+  if (!latest.waktuHasilParsed || isNaN(latest.waktuHasilParsed.getTime())) {
+    return {
+      minutes: 0,
+      hours: 0,
+      text: latest.waktuHasil || '-',
+      isOverdue: false,
+      remaining: 0,
+      latestTime: latest.waktuHasil || '-'
+    }
+  }
+
+  const now = new Date()
+  const diffMs = now - latest.waktuHasilParsed
+  const diffMinutes = Math.max(0, Math.floor(diffMs / (1000 * 60)))
+  const diffHours = Math.floor(diffMinutes / 60)
+  const remMinutes = diffMinutes % 60
+
+  let text = `${diffMinutes} Menit yang lalu`
+  if (diffHours > 0 && diffHours < 24) {
+    text = `${diffHours} Jam ${remMinutes} Menit yang lalu`
+  } else if (diffHours >= 24) {
+    const days = Math.floor(diffHours / 24)
+    text = `${days} Hari ${diffHours % 24} Jam yang lalu`
+  }
+
+  const isOverdue = diffMinutes > 30
+  const remaining = Math.max(0, 30 - diffMinutes)
+
+  return {
+    minutes: diffMinutes,
+    hours: diffHours,
+    text,
+    isOverdue,
+    remaining,
+    latestTime: latest.waktuHasil
+  }
+})
+
+
+
+function onBatalTerima() {
+  showReadOnlyNotf.value = false
+}
+
+function onSimpanTerima(payload) {
+  try {
+    const data = payload?.pasien ?? payload
+    const pasienBaru = {
+      ...(props.pasien ?? {}),
+      noreg: data?.noreg ?? props.pasien?.noreg,
+      nama: data?.nama ?? props.pasien?.nama,
+      jenis_kelamin: data?.jenis_kelamin ?? props.pasien?.jenis_kelamin,
+      tanggal_lahir: data?.tanggal_lahir ?? props.pasien?.tanggal_lahir,
+      usia_tampil: data?.usia_tampil ?? props.pasien?.usia_tampil,
+      kd_jeniskasus: data?.kd_jeniskasus ?? props.pasien?.kd_jeniskasus,
+      dokter: data?.dokter ?? props.pasien?.dokter,
+      jaminan: data?.jaminan ?? props.pasien?.jaminan,
+      keluhan_utama: data?.keluhan_utama ?? props.pasien?.keluhan_utama ?? '',
+      ihs_number: data?.ihs_number ?? props.pasien?.ihs_number ?? '',
+    }
+    if (props.store?.updatePasien) {
+      props.store.updatePasien(pasienBaru)
+    } else {
+      // Fallback: simpan ke store pelayanan detail
+      store.detail = pasienBaru
+    }
+  } catch (e) {
+    // tipe error diterima, jangan crash UI
+    console.error('Gagal simpan terima pasien:', e)
+  }
+}
+
+function onBukaKonsulDariDialog() {
+  const targetMenu = filterredMenus.value.find(m => m.name === 'konsulspesialis')
+  if (targetMenu) {
+    menuDiganti(targetMenu)
+  }
+}
+
+function onBukaPenunjangDariDialog() {
+  const targetMenu = filterredMenus.value.find(m => m.name === 'Penunjang')
+  if (targetMenu) {
+    menuDiganti(targetMenu)
+  }
+}
+
+const onShow = () => {
+  triggerReadOnlyNotif()
+  if (isReadOnlyUser.value) {
+    nextTick(() => {
+      startLockObserver()
+    })
+  }
+  if (props.pasien?.noreg) {
+    Promise.all([
+      pelayanan.fetchDetail(props.pasien?.id ?? null)
+    ])
+  }
+}
+
+watch(
+  () => props.pasien?.noreg,
+  (newNoreg) => {
+    if (newNoreg && props.pasien) {
+      // anamnesis data fetching removed - using pelayanan store only
+    }
+  }
+)
+
+function onHide() {
+  emit('layanan-closed')
+}
 </script>
 
-<style scoped lang="scss">
-.pelayanan-page {
-  background: var(--unik-bg);
-}
-
-.pelayanan-breadcrumbs {
-  margin-bottom: 18px;
-  color: var(--unik-text-muted);
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.page-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.unik-page-title {
-  margin: 0;
-  color: var(--unik-text);
-  font-size: 1.7rem;
-  font-weight: 800;
-  line-height: 1.2;
-}
-
-.unik-page-subtitle {
-  margin: 4px 0 0;
-  color: var(--unik-text-muted);
-  font-size: 0.92rem;
-}
-
-.unik-card {
-  border-radius: 14px;
-  border-color: var(--unik-border);
-  background: var(--unik-surface);
-}
-
-.summary-label {
-  color: var(--unik-text-muted);
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-
-.summary-value {
-  margin-top: 4px;
-  color: var(--unik-text);
-  font-size: 1.55rem;
-  font-weight: 800;
-  line-height: 1.15;
-}
-
-.summary-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-}
-
-.bg-unik-action-soft {
-  background: var(--unik-action-soft);
-}
-.bg-unik-positive-soft {
-  background: var(--unik-positive-soft);
-}
-.bg-unik-info-soft {
-  background: var(--unik-info-soft);
-}
-.text-primary {
-  color: var(--unik-action);
-}
-.text-positive {
-  color: var(--unik-positive-strong);
-}
-.text-unik-info-strong {
-  color: var(--unik-info-strong);
-}
-
-.detail-body {
-  max-height: 75vh;
-  overflow-y: auto;
-  padding-right: 4px;
-}
-
-.detail-scroll {
-  padding: 4px 2px 12px;
-}
-
-.visit-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 16px;
-  padding: 16px;
-  align-items: stretch;
-}
-
-.visit-card {
+<style lang="scss">
+.contain {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px;
+  height: calc(100vh - 50px);
+  overflow: hidden;
+}
+
+.close-btn {
+  width: 25px;
+  // height: 64px;
   cursor: pointer;
-  transition:
-    box-shadow 0.15s ease,
-    transform 0.15s ease,
-    border-color 0.15s ease;
-}
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: 50%;
+  position: absolute;
+  right: 0;
+  z-index: 100000;
+  top: 50%;
+  margin-top: -10px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
 
-.visit-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(16, 42, 67, 0.12);
-  border-color: var(--unik-action);
-}
-
-.visit-card:active {
-  transform: translateY(0);
-}
-
-.visit-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.visit-no {
-  color: var(--unik-text);
-  font-size: 0.95rem;
-  font-weight: 800;
-}
-
-.visit-status {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-
-.visit-patient {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--unik-bg);
-}
-
-.visit-patient-icon {
-  flex: 0 0 auto;
-  margin-top: 2px;
-}
-
-.visit-patient-text {
-  min-width: 0;
-}
-
-.visit-patient-name {
-  color: var(--unik-text);
-  font-size: 1rem;
-  font-weight: 800;
-  line-height: 1.3;
-}
-
-.visit-patient-meta {
-  margin-top: 2px;
-  color: var(--unik-text-muted);
-  font-size: 0.78rem;
-}
-
-.visit-meta {
-  display: grid;
-  gap: 6px;
-  color: var(--unik-text);
-  font-size: 0.85rem;
-}
-
-.visit-meta-text {
-  min-width: 0;
-  word-break: break-word;
-}
-
-.detail-title {
-  margin-bottom: 12px;
-  color: var(--unik-text);
-  font-size: 0.92rem;
-  font-weight: 800;
-}
-
-.detail-grid {
-  display: grid;
-  grid-template-columns: 132px 1fr;
-  gap: 8px 12px;
-  margin: 0;
-  font-size: 0.85rem;
-}
-
-.detail-grid > div:first-child,
-.detail-grid > div:nth-child(6) {
-  grid-column: 1;
-}
-
-.tone-total,
-.tone-planned,
-.tone-arrived,
-.tone-progress,
-.tone-finished {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  flex: 0 0 auto;
-}
-
-.tone-total {
-  background: var(--unik-info-soft);
-  color: var(--unik-info-strong);
-}
-
-.tone-planned {
-  background: rgba(59, 130, 246, 0.12);
-  color: #1d4ed8;
-}
-
-.tone-arrived {
-  background: rgba(37, 99, 235, 0.12);
-  color: #1d4ed8;
-}
-
-.tone-progress {
-  background: rgba(245, 158, 11, 0.15);
-  color: #b45309;
-}
-
-.tone-finished {
-  background: rgba(16, 185, 129, 0.15);
-  color: #047857;
-}
-
-.detail-grid > div:nth-child(2),
-.detail-grid > div:nth-child(3),
-.detail-grid > div:nth-child(4),
-.detail-grid > div:nth-child(5) {
-  grid-column: 2;
-}
-
-.detail-grid dt {
-  color: var(--unik-text-muted);
-}
-
-.detail-grid dd {
-  margin: 0;
-  color: var(--unik-text);
-  font-weight: 600;
-  word-break: break-word;
-}
-
-.detail-section {
-  height: 100%;
-}
-
-.examination-detail {
-  display: grid;
-  gap: 10px;
-}
-
-.examination-row {
-  display: grid;
-  grid-template-columns: 130px 1fr;
-  gap: 12px;
-  align-items: start;
-}
-
-.examination-label {
-  color: var(--unik-text-muted);
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.examination-value {
-  color: var(--unik-text);
-  font-size: 0.88rem;
-  word-break: break-word;
-}
-
-@media (max-width: 767px) {
-  .visit-grid {
-    grid-template-columns: 1fr;
-    padding: 12px;
-  }
-
-  .detail-grid {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
-
-  .detail-grid dt {
-    margin-top: 8px;
-  }
-
-  .examination-row {
-    grid-template-columns: 1fr;
-    gap: 4px;
+  .vertical-xxx {
+    // writing-mode:tb-rl;
+    // -webkit-transform:rotate(180deg);
+    // -moz-transform:rotate(180deg);
+    // -o-transform: rotate(180deg);
+    // -ms-transform:rotate(180deg);
+    // transform: rotate(180deg);
+    // white-space:nowrap;
+    writing-mode: vertical-lr;
+    text-orientation: upright;
   }
 }
+
 </style>
