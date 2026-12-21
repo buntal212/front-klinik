@@ -68,11 +68,20 @@ const form = reactive({
   keluhan_utama: props.pasien?.keluhan_utama || '',
   tgl_pulang: '',
   alat_bantu: '',
-  catatan_pulang: ''
+  catatan_pulang: '',
+  status_pulang_bpjs: ''
 })
 
 // Fields definition for discharge planning form
 const dischargeFields = computed(() => [
+  {
+    id: 101,
+    label: 'Status Pulang BPJS',
+    name: 'status_pulang_bpjs',
+    type: 'text',
+    placeholder: 'Berobat Jalan / Rujuk Vertikal / Rawat Inap / Meninggal',
+    rows: 1
+  },
   {
     id: 1,
     label: 'Nama Pasien',

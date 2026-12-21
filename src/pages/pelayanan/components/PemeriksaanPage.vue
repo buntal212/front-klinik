@@ -69,11 +69,29 @@ const form = reactive({
   riwayat_penyakit: '',
   riwayat_alergi: '',
   riwayat_obat: '',
-  riwayat_kehamilan: ''
+  riwayat_kehamilan: '',
+  kesadaran: 'Compos Mentis',
+  lingkar_perut: ''
 })
 
 // Fields definition for the examination form
 const pemeriksaanFields = computed(() => [
+  {
+    id: 101,
+    label: 'Kesadaran (BPJS PCare)',
+    name: 'kesadaran',
+    type: 'text',
+    placeholder: 'Compos Mentis / Somnolen / Sopor / Koma',
+    rows: 1
+  },
+  {
+    id: 102,
+    label: 'Lingkar Perut (cm)',
+    name: 'lingkar_perut',
+    type: 'number',
+    placeholder: 'Masukkan lingkar perut (cm)',
+    rows: 1
+  },
   {
     id: 1,
     label: 'Nama Pasien',
