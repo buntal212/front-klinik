@@ -4,21 +4,13 @@
   </div> -->
 
   <div class="fit absolute column flex-center" :class="`bg-${bgColor}`">
-    <q-spinner-box
-      color="white"
-      size="10em"
-    />
+    <q-spinner-box color="white" size="10em" />
 
     <div class="text-white">
       Harap Tunggu
-      <q-spinner-comment
-        :color="`${bgColor}`"
-        size="2em"
-      />
+      <q-spinner-comment :color="`${bgColor}`" size="2em" />
     </div>
-    <div class="f-18 text-white">
-      SEDANG SINKRON DATA
-    </div>
+    <div class="f-18 text-white">SEDANG SINKRON DATA</div>
   </div>
 </template>
 
@@ -26,21 +18,21 @@
 defineProps({
   bgColor: {
     type: String,
-    default: 'primary'
-  }
+    default: 'primary',
+  },
 })
 </script>
 
 <style lang="scss" scoped>
-$black : #000;
+$black: #000;
 .loader {
   position: relative;
-  width:150px;
-  height:150px;
+  width: 150px;
+  height: 150px;
   border-radius: 50%;
   background: linear-gradient(45deg, transparent, transparent 40%, $lime);
   animation: animate 2s linear infinite;
-  &::before{
+  &::before {
     content: '';
     position: absolute;
     top: 6px;
@@ -51,7 +43,7 @@ $black : #000;
     border-radius: 50%;
     z-index: 1000;
   }
-  &::after{
+  &::after {
     content: '';
     position: absolute;
     top: 0px;
@@ -71,11 +63,11 @@ $black : #000;
 }
 
 @keyframes animate {
-  0%{
+  0% {
     transform: rotate(0deg);
     filter: hue-rotate(0deg);
   }
-  100%{
+  100% {
     transform: rotate(360deg);
     filter: hue-rotate(360deg);
   }

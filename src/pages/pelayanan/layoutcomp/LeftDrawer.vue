@@ -1,5 +1,5 @@
 <template>
-  <div class="column full-height bg-white">
+  <div class="column full-height bg-unik-surface">
     <div class="q-pa-md bg-unik-surface-alt">
       <div class="row items-center no-wrap q-gutter-x-sm">
         <q-avatar size="40px" color="primary" text-color="white" icon="person" />
@@ -87,7 +87,7 @@
             <q-icon
               name="lock"
               size="16px"
-              :color="activeMenu?.name === item.name ? 'white' : 'grey-6'"
+              :color="activeMenu?.name === item.name ? 'white' : 'unik-text-muted'"
             >
               <q-tooltip>Mode hanya lihat</q-tooltip>
             </q-icon>

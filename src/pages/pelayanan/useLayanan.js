@@ -54,9 +54,7 @@ export default function useLayanan() {
 
   const userRole = computed(() => {
     const raw =
-      auth.user?.role ||
-      auth.user?.profesi ||
-      (auth.user?.username === 'sa' ? 'admin' : 'dokter')
+      auth.user?.role || auth.user?.profesi || (auth.user?.username === 'sa' ? 'admin' : 'dokter')
     return String(raw).trim().toLowerCase()
   })
 

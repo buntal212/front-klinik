@@ -91,7 +91,15 @@
             </div>
 
             <div class="medis-cell medis-cell--actions">
-              <q-btn flat dense no-caps color="primary" icon="edit" label="Ubah" @click="$emit('edit', item)" />
+              <q-btn
+                flat
+                dense
+                no-caps
+                color="primary"
+                icon="edit"
+                label="Ubah"
+                @click="$emit('edit', item)"
+              />
               <q-btn
                 flat
                 dense

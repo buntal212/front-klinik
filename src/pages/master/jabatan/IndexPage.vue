@@ -3,6 +3,8 @@
 import { defineAsyncComponent } from 'vue'
 import { useJabatanStore } from '@/stores/master/jabatan'
 
-const MasterReferencePage = defineAsyncComponent(() => import('@/components/MasterReferencePage.vue'))
+const MasterReferencePage = defineAsyncComponent(
+  () => import('@/components/MasterReferencePage.vue'),
+)
 const store = useJabatanStore()
 </script>

@@ -46,7 +46,9 @@
             dense
             label="Nama Diagnosa (Indonesia) *"
             maxlength="255"
-            :rules="[(val) => Boolean(val && val.trim()) || 'Nama diagnosa (Indonesia) wajib diisi.']"
+            :rules="[
+              (val) => Boolean(val && val.trim()) || 'Nama diagnosa (Indonesia) wajib diisi.',
+            ]"
             :error="Boolean(fieldErrors.nama_id)"
             :error-message="fieldErrors.nama_id?.[0]"
           />

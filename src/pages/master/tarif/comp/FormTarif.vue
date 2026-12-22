@@ -98,7 +98,11 @@
             min="0"
             step="100"
             label="Harga (Rp) *"
-            :rules="[(val) => (val !== '' && val !== null && !isNaN(Number(val)) && Number(val) >= 0) || 'Harga wajib diisi dan tidak boleh negatif.']"
+            :rules="[
+              (val) =>
+                (val !== '' && val !== null && !isNaN(Number(val)) && Number(val) >= 0) ||
+                'Harga wajib diisi dan tidak boleh negatif.',
+            ]"
             :error="Boolean(fieldErrors.harga)"
             :error-message="fieldErrors.harga?.[0]"
           />

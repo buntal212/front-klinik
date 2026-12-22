@@ -1,7 +1,7 @@
 <template>
-  <div class="column q-gutter-y-md">
-    <q-card flat bordered>
-      <q-card-section class="row items-center justify-between q-gutter-sm">
+  <div class="unik-form-body">
+    <q-card flat bordered class="unik-card">
+      <q-card-section class="row items-center justify-between">
         <div class="row items-center q-gutter-sm">
           <q-icon name="science" color="primary" size="24px" />
           <div>
@@ -11,7 +11,12 @@
             </div>
           </div>
         </div>
-        <q-badge v-if="readonly" color="warning" text-color="dark" label="Hanya Lihat" />
+        <q-badge
+          v-if="readonly"
+          color="unik-warning-soft"
+          text-color="unik-warning-strong"
+          label="Hanya Lihat"
+        />
       </q-card-section>
 
       <q-separator />

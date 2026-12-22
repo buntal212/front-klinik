@@ -4,9 +4,9 @@ export const useAnamnesisRanapStore = defineStore('anamnesisRanap', {
   state: () => ({
     riwayat: [],
     keluhan: '',
-    diagnosis: ''
+    diagnosis: '',
   }),
   getters: {
-    getRiwayat: (state) => state.riwayat
-  }
+    getRiwayat: (state) => state.riwayat,
+  },
 })

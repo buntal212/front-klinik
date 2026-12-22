@@ -102,12 +102,12 @@ const emit = defineEmits(['toggle-left-drawer', 'toggle-right-drawer', 'finish-e
 
 const statusColor = computed(() => {
   const map = {
-    planned: 'grey-7',
-    arrived: 'orange',
+    planned: 'unik-text-muted',
+    arrived: 'warning',
     'in-progress': 'info',
     finished: 'positive',
   }
-  return map[props.visit?.encounter_status] || 'grey-6'
+  return map[props.visit?.encounter_status] || 'unik-text-muted'
 })
 
 const statusLabel = computed(() => {

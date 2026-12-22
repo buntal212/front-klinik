@@ -10,7 +10,10 @@
       <div class="master-medis-header">
         <div>
           <h1>Master Tindakan (ICD-9-CM)</h1>
-          <p>Kelola daftar kode tindakan medis ICD-9-CM, terjemahan Indonesia, kategori, dan status aktif.</p>
+          <p>
+            Kelola daftar kode tindakan medis ICD-9-CM, terjemahan Indonesia, kategori, dan status
+            aktif.
+          </p>
         </div>
         <q-btn
           color="primary"

@@ -1,108 +1,144 @@
 <template>
-  <q-page class="pelayanan-page q-pa-md bg-unik-bg">
-    <!-- HEADER & FILTER PENGUNJUNG -->
-    <q-card flat bordered class="q-mb-md">
-      <q-card-section class="row items-center q-col-gutter-sm">
-        <div class="col-12 col-md-4">
-          <div class="text-h6 text-weight-bold text-primary">Pelayanan Pasien</div>
-          <div class="text-caption text-unik-text-muted">
-            Klik pasien untuk membuka layanan rawat jalan
-          </div>
-        </div>
-        <div class="col-12 col-sm-6 col-md-4">
-          <q-input
-            v-model="searchQuery"
-            dense
-            outlined
-            clearable
-            placeholder="Cari nama / No. Reg..."
-            debounce="400"
-            @update:model-value="loadVisits(true)"
-          >
-            <template #prepend>
-              <q-icon name="search" />
-            </template>
-          </q-input>
-        </div>
-        <div class="col-8 col-sm-4 col-md-3">
-          <q-select
-            v-model="statusFilter"
-            dense
-            outlined
-            emit-value
-            map-options
-            :options="statusOptions"
-            label="Status"
-            @update:model-value="loadVisits(true)"
-          />
-        </div>
-        <div class="col-4 col-sm-2 col-md-1 text-right">
-          <q-btn
-            flat
-            round
-            color="primary"
-            icon="refresh"
-            :loading="pelayanan.isLoading"
-            aria-label="Muat ulang daftar kunjungan"
-            @click="loadVisits(true)"
-          >
-            <q-tooltip>Refresh</q-tooltip>
-          </q-btn>
-        </div>
-      </q-card-section>
-    </q-card>
+  <q-page class="unik-page">
+    <div class="unik-page-container">
+      <q-breadcrumbs class="unik-breadcrumbs" active-color="primary">
+        <q-breadcrumbs-el label="Beranda" icon="home" to="/" />
+        <q-breadcrumbs-el label="Pelayanan" />
+      </q-breadcrumbs>
 
-    <!-- DAFTAR PASIEN / KUNJUNGAN -->
-    <q-card flat bordered>
-      <q-linear-progress v-if="pelayanan.isLoading" indeterminate color="primary" />
-      <q-list v-if="pelayanan.items.length" separator>
-        <q-item
-          v-for="item in pelayanan.items"
-          :key="item.id"
-          clickable
-          v-ripple
-          class="q-py-md"
-          @click="bukaPelayanan(item)"
+      <div class="pelayanan-header">
+        <div>
+          <h1 class="unik-page-title">Pelayanan Pasien</h1>
+          <p class="unik-page-subtitle">Klik pasien untuk membuka layanan rawat jalan.</p>
+        </div>
+        <q-btn
+          flat
+          round
+          color="primary"
+          icon="refresh"
+          :loading="pelayanan.isLoading"
+          aria-label="Muat ulang daftar kunjungan"
+          @click="loadVisits(true)"
         >
-          <q-item-section avatar>
-            <q-avatar color="primary" text-color="white" icon="person" />
-          </q-item-section>
-          <q-item-section>
-            <q-item-label class="text-weight-bold text-subtitle1">
-              {{ item.patient_full_name || item.patient_name || '-' }}
-            </q-item-label>
-            <q-item-label caption class="row q-gutter-x-md">
-              <span>No. RM: {{ item.medical_record_number || '-' }}</span>
-              <span>No. Reg: {{ item.visit_number || '-' }}</span>
-              <span v-if="item.poli?.nama_poli">Unit: {{ item.poli.nama_poli }}</span>
-              <span v-if="item.practitioner?.name">Dokter: {{ item.practitioner.name }}</span>
-            </q-item-label>
-          </q-item-section>
-          <q-item-section side>
-            <div class="row items-center q-gutter-sm">
-              <q-badge
-                :color="statusBadgeColor(item.encounter_status)"
-                :label="statusBadgeLabel(item.encounter_status)"
-              />
-              <q-btn
-                unelevated
-                dense
-                no-caps
-                color="primary"
-                label="Layani"
-                icon="medical_services"
-                class="q-px-sm"
-                @click.stop="bukaPelayanan(item)"
-              />
-            </div>
-          </q-item-section>
-        </q-item>
-      </q-list>
-      <div v-else-if="!pelayanan.isLoading" class="q-pa-xl text-center text-unik-text-muted">
-        <q-icon name="inbox" size="48px" class="q-mb-sm" />
-        <div>Tidak ada data kunjungan pasien</div>
+          <q-tooltip>Refresh</q-tooltip>
+        </q-btn>
       </div>
-    </q-card>
+
+      <!-- FILTER PENGUNJUNG -->
+      <q-card flat bordered class="unik-card q-mb-md">
+        <q-card-section class="row items-center q-col-gutter-md">
+          <div class="col-12 col-sm-7 col-md-8">
+            <q-input
+              v-model="searchQuery"
+              dense
+              outlined
+              clearable
+              placeholder="Cari nama / No. Reg..."
+              debounce="400"
+              @update:model-value="loadVisits(true)"
+            >
+              <template #prepend>
+                <q-icon name="search" />
+              </template>
+            </q-input>
+          </div>
+          <div class="col-12 col-sm-5 col-md-4">
+            <q-select
+              v-model="statusFilter"
+              dense
+              outlined
+              emit-value
+              map-options
+              :options="statusOptions"
+              label="Status"
+              @update:model-value="loadVisits(true)"
+            />
+          </div>
+        </q-card-section>
+      </q-card>
+
+      <!-- DAFTAR PASIEN / KUNJUNGAN -->
+      <q-card flat bordered class="unik-card">
+        <q-linear-progress v-if="pelayanan.isLoading" indeterminate color="primary" />
+
+        <q-banner v-if="pelayanan.error" class="unik-alert-error q-ma-md" rounded>
+          <template #avatar>
+            <q-icon name="error_outline" color="negative" />
+          </template>
+          {{ pelayanan.error }}
+          <template #action>
+            <q-btn flat no-caps color="negative" label="Coba Lagi" @click="loadVisits(true)" />
+          </template>
+        </q-banner>
+
+        <q-list v-if="pelayanan.items.length" separator>
+          <q-item
+            v-for="item in pelayanan.items"
+            :key="item.id"
+            clickable
+            v-ripple
+            class="q-py-md pelayanan-item"
+            @click="bukaPelayanan(item)"
+          >
+            <q-item-section avatar>
+              <q-avatar color="unik-action-soft" text-color="primary" icon="person" />
+            </q-item-section>
+            <q-item-section>
+              <q-item-label class="text-weight-bold text-subtitle1 text-unik-text">
+                {{ item.patient_full_name || item.patient_name || '-' }}
+              </q-item-label>
+              <q-item-label caption class="row q-gutter-x-md text-unik-text-muted">
+                <span>No. RM: {{ item.medical_record_number || '-' }}</span>
+                <span>No. Reg: {{ item.visit_number || '-' }}</span>
+                <span v-if="item.poli?.nama_poli">Unit: {{ item.poli.nama_poli }}</span>
+                <span v-if="item.practitioner?.name">Dokter: {{ item.practitioner.name }}</span>
+              </q-item-label>
+            </q-item-section>
+            <q-item-section side class="pelayanan-item__side">
+              <div class="row items-center q-gutter-sm no-wrap">
+                <q-badge
+                  :color="statusBadgeColor(item.encounter_status)"
+                  :label="statusBadgeLabel(item.encounter_status)"
+                />
+                <q-btn
+                  unelevated
+                  dense
+                  no-caps
+                  color="primary"
+                  label="Layani"
+                  icon="medical_services"
+                  class="q-px-sm"
+                  @click.stop="bukaPelayanan(item)"
+                />
+              </div>
+            </q-item-section>
+          </q-item>
+        </q-list>
+
+        <div
+          v-else-if="!pelayanan.isLoading && !pelayanan.error"
+          class="q-pa-xl text-center text-unik-text-muted"
+        >
+          <q-icon name="inbox" size="48px" color="unik-text-faint" class="q-mb-sm" />
+          <div>Tidak ada data kunjungan pasien</div>
+        </div>
+
+        <template v-if="pelayanan.hasMore">
+          <q-separator />
+          <div class="row justify-center q-pa-md">
+            <q-btn
+              outline
+              no-caps
+              color="primary"
+              icon="expand_more"
+              label="Muat Lebih Banyak"
+              :loading="pelayanan.isLoadingMore"
+              @click="loadVisits(false)"
+            />
+          </div>
+        </template>
+      </q-card>
+    </div>
 
     <!-- DIALOG PELAYANAN RAWAT JALAN FULLSCREEN -->
     <q-dialog
@@ -133,7 +169,7 @@
               :menus="menus"
               :active-menu="activeMenu"
               :is-menu-read-only="isMenuReadOnly"
-              @click-menu="setActiveMenu"
+              @click-menu="onSelectMenu"
               @history-pasien="drawerRight = true"
             />
           </q-drawer>
@@ -182,14 +218,8 @@ import useLayanan from './useLayanan'
 
 const $q = useQuasar()
 const pelayanan = usePelayananStore()
-const {
-  menus,
-  canFinishEncounter,
-  activeMenu,
-  setActiveMenu,
-  resetActiveMenu,
-  isMenuReadOnly,
-} = useLayanan()
+const { menus, canFinishEncounter, activeMenu, setActiveMenu, resetActiveMenu, isMenuReadOnly } =
+  useLayanan()
 
 const dialogPelayanan = ref(false)
 const drawerLeft = ref(false)
@@ -208,16 +238,23 @@ const statusOptions = [
 
 const visitDetail = computed(() => pelayanan.detail || selectedVisitSummary.value)
 const isActiveMenuReadOnly = computed(() => isMenuReadOnly(activeMenu.value))
-const rightDrawerWidth = computed(() => Math.min(420, window.innerWidth))
+const rightDrawerWidth = computed(() => Math.min(420, $q.screen.width))
 
 function statusBadgeColor(status) {
   const map = {
-    planned: 'grey-7',
-    arrived: 'orange',
+    planned: 'unik-text-muted',
+    arrived: 'warning',
     'in-progress': 'primary',
     finished: 'positive',
   }
-  return map[status] || 'grey-6'
+  return map[status] || 'unik-text-muted'
+}
+
+function onSelectMenu(item) {
+  setActiveMenu(item)
+  if ($q.screen.width < 700) {
+    drawerLeft.value = false
+  }
 }
 
 function statusBadgeLabel(status) {
@@ -282,3 +319,26 @@ onMounted(() => {
   loadVisits(true)
 })
 </script>
+
+<style scoped lang="scss">
+.pelayanan-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 600px) {
+  .pelayanan-item {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pelayanan-item__side {
+    width: 100%;
+    padding-left: 56px;
+  }
+}
+</style>

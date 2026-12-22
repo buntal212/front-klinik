@@ -11,4 +11,10 @@ const globalRoutes = [
   },
 ]
 
-export default [...launcherRoutes, ...masterRoutes, ...pendaftaranRoutes, ...pelayananRoutes, ...globalRoutes]
+export default [
+  ...launcherRoutes,
+  ...masterRoutes,
+  ...pendaftaranRoutes,
+  ...pelayananRoutes,
+  ...globalRoutes,
+]

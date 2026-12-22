@@ -1,11 +1,18 @@
 <template>
-  <div class="column full-height bg-white">
+  <div class="column full-height bg-unik-surface">
     <q-toolbar class="bg-unik-surface-alt text-unik-text">
       <q-icon name="badge" color="primary" size="22px" class="q-mr-sm" />
       <q-toolbar-title class="text-subtitle1 text-weight-bold">
         Detail & Identitas Pasien
       </q-toolbar-title>
-      <q-btn flat round dense icon="close" aria-label="Tutup detail pasien" @click="emit('close')" />
+      <q-btn
+        flat
+        round
+        dense
+        icon="close"
+        aria-label="Tutup detail pasien"
+        @click="emit('close')"
+      />
     </q-toolbar>
 
     <q-separator />

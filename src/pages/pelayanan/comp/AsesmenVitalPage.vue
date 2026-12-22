@@ -1,7 +1,7 @@
 <template>
   <q-form @submit.prevent="onSave">
-    <q-card flat bordered>
-      <q-card-section class="row items-center justify-between q-gutter-sm">
+    <q-card flat bordered class="unik-card">
+      <q-card-section class="row items-center justify-between">
         <div class="row items-center q-gutter-sm">
           <q-icon name="monitor_heart" color="primary" size="24px" />
           <div>
@@ -11,7 +11,12 @@
             </div>
           </div>
         </div>
-        <q-badge v-if="readonly" color="warning" text-color="dark" label="Hanya Lihat" />
+        <q-badge
+          v-if="readonly"
+          color="unik-warning-soft"
+          text-color="unik-warning-strong"
+          label="Hanya Lihat"
+        />
       </q-card-section>
 
       <q-separator />
@@ -129,13 +134,7 @@
         </div>
 
         <div v-else class="column q-gutter-y-sm">
-          <q-card
-            v-for="(item, idx) in form.allergies"
-            :key="idx"
-            flat
-            bordered
-            class="q-pa-sm"
-          >
+          <q-card v-for="(item, idx) in form.allergies" :key="idx" flat bordered class="q-pa-sm">
             <div class="row q-col-gutter-sm items-start">
               <div class="col-12 col-sm-6 col-md-2">
                 <q-select
@@ -161,13 +160,7 @@
                 />
               </div>
               <div class="col-12 col-sm-6 col-md-3">
-                <q-input
-                  v-model="item.reaksi"
-                  label="Reaksi"
-                  outlined
-                  dense
-                  :readonly="readonly"
-                />
+                <q-input v-model="item.reaksi" label="Reaksi" outlined dense :readonly="readonly" />
               </div>
               <div class="col-10 col-sm-5 col-md-3">
                 <q-select
@@ -507,9 +500,7 @@ function removeAllergy(idx) {
 async function onSave() {
   if (!props.visit?.id || props.readonly) return
 
-  const invalidAllergy = form.allergies.find(
-    (a) => !a.kategori || !String(a.alergen || '').trim(),
-  )
+  const invalidAllergy = form.allergies.find((a) => !a.kategori || !String(a.alergen || '').trim())
   if (invalidAllergy) {
     notifyError('Lengkapi kategori dan nama alergen pada setiap baris alergi.')
     return

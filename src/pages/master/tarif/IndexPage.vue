@@ -10,7 +10,10 @@
       <div class="master-medis-header">
         <div>
           <h1>Master Tarif Layanan</h1>
-          <p>Kelola daftar tarif layanan klinik (tindakan, obat, kamar, administrasi, laboratorium, radiologi, dll).</p>
+          <p>
+            Kelola daftar tarif layanan klinik (tindakan, obat, kamar, administrasi, laboratorium,
+            radiologi, dll).
+          </p>
         </div>
         <q-btn
           color="primary"

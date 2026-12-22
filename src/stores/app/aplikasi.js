@@ -5,10 +5,10 @@ export const useAplikasiStore = defineStore('aplikasi', {
     user: {
       username: '',
       kdgroupnakes: '',
-      pegawai: {}
-    }
+      pegawai: {},
+    },
   }),
   getters: {
-    getUser: (state) => state.user
-  }
+    getUser: (state) => state.user,
+  },
 })

@@ -210,10 +210,7 @@ const jenisResepOptions = [
 const ruteOptions = ['Oral', 'Topikal', 'Injeksi', 'Inhalasi', 'Tetes', 'Suppositoria', 'Lainnya']
 
 const totalHarga = computed(() =>
-  props.prescriptions.reduce(
-    (sum, rx) => sum + Number(rx.jumlah || 0) * Number(rx.harga || 0),
-    0,
-  ),
+  props.prescriptions.reduce((sum, rx) => sum + Number(rx.jumlah || 0) * Number(rx.harga || 0), 0),
 )
 
 function formatRupiah(val) {

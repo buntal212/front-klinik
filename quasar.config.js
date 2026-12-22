@@ -54,8 +54,8 @@ export default defineConfig((ctx) => {
       // distDir
 
       // Catatan: Quasar v2 secara default sudah mengalias `@` -> `src/`
-// alias tambahan tidak perlu diekstend lagi, menghindari crash build
-// extendViteConf dihapus karena ctx.appPaths.resolve.src() gagal
+      // alias tambahan tidak perlu diekstend lagi, menghindari crash build
+      // extendViteConf dihapus karena ctx.appPaths.resolve.src() gagal
       // viteVuePluginOptions: {},
 
       // to write components with JSX/TSX:

@@ -10,7 +10,9 @@
       <div class="master-medis-header">
         <div>
           <h1>Master Obat &amp; Alkes (KFA)</h1>
-          <p>Kelola daftar obat dan alat kesehatan KFA beserta sediaan, kekuatan, satuan, dan harga.</p>
+          <p>
+            Kelola daftar obat dan alat kesehatan KFA beserta sediaan, kekuatan, satuan, dan harga.
+          </p>
         </div>
         <q-btn
           color="primary"

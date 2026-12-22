@@ -10,7 +10,9 @@
       <div class="master-medis-header">
         <div>
           <h1>Master Diagnosa (ICD-10)</h1>
-          <p>Kelola daftar kode diagnosa ICD-10, terjemahan Indonesia, kategori, dan status aktif.</p>
+          <p>
+            Kelola daftar kode diagnosa ICD-10, terjemahan Indonesia, kategori, dan status aktif.
+          </p>
         </div>
         <q-btn
           color="primary"
