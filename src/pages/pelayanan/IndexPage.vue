@@ -44,6 +44,7 @@
           </div>
           <div class="col-12 col-sm-5 col-md-4">
             <q-select
+              behavior="menu"
               v-model="statusFilter"
               dense
               outlined

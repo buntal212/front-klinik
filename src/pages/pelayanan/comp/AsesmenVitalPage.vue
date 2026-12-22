@@ -138,6 +138,7 @@
             <div class="row q-col-gutter-sm items-start">
               <div class="col-12 col-sm-6 col-md-2">
                 <q-select
+                  behavior="menu"
                   v-model="item.kategori"
                   :options="kategoriAlergiOptions"
                   emit-value
@@ -164,6 +165,7 @@
               </div>
               <div class="col-10 col-sm-5 col-md-3">
                 <q-select
+                  behavior="menu"
                   v-model="item.keparahan"
                   :options="keparahanOptions"
                   emit-value
@@ -321,6 +323,7 @@
           </div>
           <div class="col-12 col-sm-8 col-md-6">
             <q-select
+              behavior="menu"
               v-model="form.kesadaran"
               :options="kesadaranOptions"
               emit-value

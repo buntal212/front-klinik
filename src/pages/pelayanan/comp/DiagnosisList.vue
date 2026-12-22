@@ -27,6 +27,7 @@
         <div class="row q-col-gutter-sm items-start">
           <div class="col-12 col-md-6">
             <q-select
+              behavior="menu"
               :model-value="diag.diagnosa_id"
               :options="diagnosaOptions"
               option-value="id"
@@ -56,6 +57,7 @@
           </div>
           <div class="col-6 col-sm-5 col-md-2">
             <q-select
+              behavior="menu"
               :model-value="diag.jenis"
               :options="jenisOptions"
               emit-value
@@ -70,6 +72,7 @@
           </div>
           <div class="col-6 col-sm-5 col-md-3">
             <q-select
+              behavior="menu"
               :model-value="diag.status_kasus || 'baru'"
               :options="statusKasusOptions"
               emit-value

@@ -27,6 +27,7 @@
         <div class="row q-col-gutter-sm items-start">
           <div class="col-12 col-md-6">
             <q-select
+              behavior="menu"
               :model-value="rx.obat_id"
               :options="obatOptions"
               option-value="id"
@@ -53,6 +54,7 @@
           </div>
           <div class="col-6 col-md-3">
             <q-select
+              behavior="menu"
               :model-value="rx.jenis_resep || 'non_racikan'"
               :options="jenisResepOptions"
               emit-value
@@ -66,6 +68,7 @@
           </div>
           <div class="col-6 col-md-3">
             <q-select
+              behavior="menu"
               :model-value="rx.rute_pemberian"
               :options="ruteOptions"
               label="Rute Pemberian"

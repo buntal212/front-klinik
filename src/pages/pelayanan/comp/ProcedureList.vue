@@ -27,6 +27,7 @@
         <div class="row q-col-gutter-sm items-start">
           <div class="col-12 col-md-5">
             <q-select
+              behavior="menu"
               :model-value="proc.tindakan_id"
               :options="tindakanOptions"
               option-value="id"
@@ -55,6 +56,7 @@
           </div>
           <div class="col-12 col-sm-6 col-md-4">
             <q-select
+              behavior="menu"
               :model-value="proc.tarif_id"
               :options="tarifOptions"
               option-value="id"

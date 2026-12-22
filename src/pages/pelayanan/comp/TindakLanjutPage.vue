@@ -54,6 +54,7 @@
         <div class="row q-col-gutter-md">
           <div class="col-12 col-md-5">
             <q-select
+              behavior="menu"
               v-model="form.status_pulang"
               :options="statusPulangOptions"
               emit-value

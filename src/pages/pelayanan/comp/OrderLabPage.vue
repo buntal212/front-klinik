@@ -54,6 +54,7 @@
           <div class="row q-col-gutter-md">
             <div class="col-12 col-sm-4 col-md-3">
               <q-select
+                behavior="menu"
                 v-model="form.jenis"
                 :options="jenisOptions"
                 emit-value
@@ -85,6 +86,7 @@
             </div>
             <div class="col-6 col-sm-6 col-md-2">
               <q-select
+                behavior="menu"
                 v-model="form.prioritas"
                 :options="prioritasOptions"
                 emit-value
@@ -113,6 +115,7 @@
               </div>
               <div class="col-12 col-sm-4">
                 <q-select
+                  behavior="menu"
                   v-model="form.status"
                   :options="statusOptions"
                   emit-value

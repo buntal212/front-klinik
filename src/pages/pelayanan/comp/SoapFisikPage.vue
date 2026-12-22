@@ -78,6 +78,7 @@
           </div>
           <div class="col-12 col-md-6">
             <q-select
+              behavior="menu"
               v-model="form.prognosa"
               :options="prognosaOptions"
               emit-value
