@@ -20,8 +20,26 @@ export const usePelayananStore = defineStore('pelayanan', {
   }),
 
   actions: {
+    syncVisitInList(detail) {
+      if (!detail?.id) return
+      const idx = this.items.findIndex((item) => item.id === detail.id)
+      if (idx === -1) return
+      this.items[idx] = {
+        ...this.items[idx],
+        encounter_status: detail.encounter_status ?? this.items[idx].encounter_status,
+        chief_complaint: detail.chief_complaint ?? this.items[idx].chief_complaint,
+        examination: detail.examination
+          ? {
+              id: detail.examination.id,
+              examined_at: detail.examination.examined_at,
+            }
+          : this.items[idx].examination,
+      }
+    },
+
     async fetchVisits(params = {}) {
-      const isReset = params.reset === true || (params.reset === undefined && this.items.length === 0)
+      const isReset =
+        params.reset === true || (params.reset === undefined && this.items.length === 0)
       if (isReset) {
         if (this.isLoading && this.items.length > 0) return
         this.isLoading = true
@@ -45,17 +63,12 @@ export const usePelayananStore = defineStore('pelayanan', {
           params: {
             ...cleanParams,
             per_page: 15,
-            page: isReset ? 1 : (this.nextPage || 1),
+            page: isReset ? 1 : this.nextPage || 1,
           },
         })
 
-        // Normalize payload: support {data:[...], meta} and bare array.
         const raw = data?.data
-        const incoming = Array.isArray(raw)
-          ? raw
-          : Array.isArray(data)
-            ? data
-            : []
+        const incoming = Array.isArray(raw) ? raw : Array.isArray(data) ? data : []
 
         if (isReset) {
           this.items = incoming
@@ -73,25 +86,21 @@ export const usePelayananStore = defineStore('pelayanan', {
         const currentPage = meta.current_page ?? 1
         const lastPage = meta.last_page ?? 1
         this.nextPage = currentPage + 1
-        // Infinite scroll: hasMore is true if there's a next link or current page < last page
-        this.hasMore = Boolean(data?.links?.next) || currentPage < lastPage
         this.pagination = {
           page: currentPage,
           lastPage,
           perPage: meta.per_page ?? 15,
           total: meta.total ?? this.items.length,
         }
-        // Endpoint tidak mengembalikan links; pakai penentu numeric yang dapat dipercaya.
         const hasNextPage = Boolean(data?.links?.next) || currentPage < lastPage
         this.hasMore = hasNextPage && this.items.length < this.pagination.total
       } catch (error) {
         this.error = errorMessage(error, 'Daftar kunjungan pelayanan gagal dimuat.')
-        // Reset the "more pages" flag so a retry can fetch the same page again.
         if (isReset) this.hasMore = false
       } finally {
         this.isLoading = false
         this.isInitialLoad = false
-        this.isLoadingMore = false // Jangan pernah menahan state loading lebih
+        this.isLoadingMore = false
       }
     },
 
@@ -111,6 +120,7 @@ export const usePelayananStore = defineStore('pelayanan', {
         const { data } = await api.get(`/pelayanan/kunjungan/${id}`)
         const detail = data?.data ?? null
         this.detail = detail
+        if (detail) this.syncVisitInList(detail)
         return detail
       } catch (error) {
         this.detail = null
@@ -125,6 +135,95 @@ export const usePelayananStore = defineStore('pelayanan', {
       this.isSaving = true
       try {
         const { data } = await api.post(`/pelayanan/kunjungan/${visitId}/pemeriksaan`, payload)
+        this.detail = data.data
+        this.syncVisitInList(this.detail)
+        return data.data
+      } finally {
+        this.isSaving = false
+      }
+    },
+
+    async saveAsesmenVital(visitId, payload) {
+      this.isSaving = true
+      try {
+        const { data } = await api.post(`/pelayanan/kunjungan/${visitId}/asesmen-vital`, payload)
+        this.detail = data.data
+        this.syncVisitInList(this.detail)
+        return data.data
+      } finally {
+        this.isSaving = false
+      }
+    },
+
+    async saveSoap(visitId, payload) {
+      this.isSaving = true
+      try {
+        const { data } = await api.post(`/pelayanan/kunjungan/${visitId}/soap`, payload)
+        this.detail = data.data
+        this.syncVisitInList(this.detail)
+        return data.data
+      } finally {
+        this.isSaving = false
+      }
+    },
+
+    async saveDiagnosaTindakan(visitId, payload) {
+      this.isSaving = true
+      try {
+        const { data } = await api.post(
+          `/pelayanan/kunjungan/${visitId}/diagnosa-tindakan`,
+          payload,
+        )
+        this.detail = data.data
+        this.syncVisitInList(this.detail)
+        return data.data
+      } finally {
+        this.isSaving = false
+      }
+    },
+
+    async saveResep(visitId, payload) {
+      this.isSaving = true
+      try {
+        const { data } = await api.post(`/pelayanan/kunjungan/${visitId}/resep`, payload)
+        this.detail = data.data
+        this.syncVisitInList(this.detail)
+        return data.data
+      } finally {
+        this.isSaving = false
+      }
+    },
+
+    async saveOrderLab(visitId, payload) {
+      this.isSaving = true
+      try {
+        const { data } = await api.post(`/pelayanan/kunjungan/${visitId}/order-lab`, payload)
+        this.detail = data.data
+        this.syncVisitInList(this.detail)
+        return data.data
+      } finally {
+        this.isSaving = false
+      }
+    },
+
+    async deleteOrderLab(visitId, orderId) {
+      this.isSaving = true
+      try {
+        const { data } = await api.delete(`/pelayanan/kunjungan/${visitId}/order-lab/${orderId}`)
+        this.detail = data.data
+        this.syncVisitInList(this.detail)
+        return data.data
+      } finally {
+        this.isSaving = false
+      }
+    },
+
+    async saveTindakLanjut(visitId, payload) {
+      this.isSaving = true
+      try {
+        const { data } = await api.post(`/pelayanan/kunjungan/${visitId}/tindak-lanjut`, payload)
+        this.detail = data.data
+        this.syncVisitInList(this.detail)
         return data.data
       } finally {
         this.isSaving = false
@@ -132,10 +231,22 @@ export const usePelayananStore = defineStore('pelayanan', {
     },
 
     async updateStatus(visitId, status) {
-      const { data } = await api.patch(`/pelayanan/kunjungan/${visitId}/status`, {
-        encounter_status: status,
-      })
-      return data.data
+      this.isSaving = true
+      try {
+        const { data } = await api.patch(`/pelayanan/kunjungan/${visitId}/status`, {
+          encounter_status: status,
+        })
+        const updated = data?.data ?? null
+        if (updated) {
+          if (this.detail?.id === visitId) {
+            this.detail = updated
+          }
+          this.syncVisitInList(updated)
+        }
+        return updated
+      } finally {
+        this.isSaving = false
+      }
     },
   },
 })
