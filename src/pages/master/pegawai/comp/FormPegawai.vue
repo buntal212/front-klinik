@@ -293,19 +293,66 @@
 
             <div class="row q-col-gutter-md">
               <div class="col-12 col-sm-6">
-                <q-input v-model.trim="form.kelurahan" outlined dense label="Kelurahan / Desa" />
+                <RegionSearchSelect
+                  v-model="regionCodes.provinsi"
+                  dense
+                  level="provinsi"
+                  label="Provinsi"
+                  :selected-option="selectedRegions.province"
+                  @select-item="onSelectProvinsi"
+                />
               </div>
               <div class="col-12 col-sm-6">
-                <q-input v-model.trim="form.kecamatan" outlined dense label="Kecamatan" />
+                <RegionSearchSelect
+                  v-model="regionCodes.kabupaten"
+                  dense
+                  level="kabupaten"
+                  label="Kabupaten / Kota"
+                  :parent-params="
+                    regionCodes.provinsi ? { provinsi_kode: regionCodes.provinsi } : {}
+                  "
+                  :selected-option="selectedRegions.city"
+                  @select-item="onSelectKabupaten"
+                />
               </div>
             </div>
 
             <div class="row q-col-gutter-md">
               <div class="col-12 col-sm-6">
-                <q-input v-model.trim="form.kabupaten" outlined dense label="Kabupaten / Kota" />
+                <RegionSearchSelect
+                  v-model="regionCodes.kecamatan"
+                  dense
+                  level="kecamatan"
+                  label="Kecamatan"
+                  :parent-params="
+                    regionCodes.kabupaten
+                      ? { kabupaten_kode: regionCodes.kabupaten }
+                      : regionCodes.provinsi
+                        ? { provinsi_kode: regionCodes.provinsi }
+                        : {}
+                  "
+                  :selected-option="selectedRegions.district"
+                  @select-item="onSelectKecamatan"
+                />
               </div>
               <div class="col-12 col-sm-6">
-                <q-input v-model.trim="form.provinsi" outlined dense label="Provinsi" />
+                <RegionSearchSelect
+                  v-model="regionCodes.kelurahan"
+                  dense
+                  level="kelurahan"
+                  label="Kelurahan / Desa"
+                  :parent-params="
+                    regionCodes.kecamatan
+                      ? { kecamatan_kode: regionCodes.kecamatan }
+                      : regionCodes.kabupaten
+                        ? { kabupaten_kode: regionCodes.kabupaten }
+                        : regionCodes.provinsi
+                          ? { provinsi_kode: regionCodes.provinsi }
+                          : {}
+                  "
+                  :selected-option="selectedRegions.village"
+                  @select-item="onSelectKelurahan"
+                />
               </div>
             </div>
           </q-tab-panel>
@@ -474,8 +521,10 @@
 import { computed, defineAsyncComponent, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { errorMessage, notifyError, notifySuccess } from '@/utils/notify'
 import { usePegawaiStore } from '@/stores/master/pegawai'
+import { useRegistrasiKunjunganStore } from '@/stores/pendaftaran/registrasiKunjungan'
 
 const DateInput = defineAsyncComponent(() => import('@/components/DateInput.vue'))
+const RegionSearchSelect = defineAsyncComponent(() => import('@/components/RegionSearchSelect.vue'))
 const DokumenPegawai = defineAsyncComponent(() => import('./DokumenPegawai.vue'))
 
 const props = defineProps({
@@ -492,6 +541,19 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'saved', 'dokumen-changed'])
 
 const pegawaiStore = usePegawaiStore()
+const regionStore = useRegistrasiKunjunganStore()
+const regionCodes = reactive({
+  provinsi: null,
+  kabupaten: null,
+  kecamatan: null,
+  kelurahan: null,
+})
+const selectedRegions = reactive({
+  province: null,
+  city: null,
+  district: null,
+  village: null,
+})
 
 const activeTab = ref('identitas')
 const activePegawaiId = ref(null)
@@ -614,6 +676,141 @@ function populateForm(data) {
   removeFoto.value = false
   fotoFile.value = null
   revokeLocalPreview()
+  syncRegionsFromForm()
+}
+
+function resetRegionSelection() {
+  regionCodes.provinsi = null
+  regionCodes.kabupaten = null
+  regionCodes.kecamatan = null
+  regionCodes.kelurahan = null
+  selectedRegions.province = null
+  selectedRegions.city = null
+  selectedRegions.district = null
+  selectedRegions.village = null
+}
+
+function onSelectProvinsi(item) {
+  selectedRegions.province = item
+  form.provinsi = item?.nama ?? ''
+  regionCodes.kabupaten = null
+  regionCodes.kecamatan = null
+  regionCodes.kelurahan = null
+  selectedRegions.city = null
+  selectedRegions.district = null
+  selectedRegions.village = null
+  form.kabupaten = ''
+  form.kecamatan = ''
+  form.kelurahan = ''
+}
+
+function onSelectKabupaten(item) {
+  selectedRegions.city = item
+  form.kabupaten = item?.nama ?? ''
+  if (item?.provinsi && !form.provinsi) {
+    regionCodes.provinsi = item.provinsi.kode
+    selectedRegions.province = item.provinsi
+    form.provinsi = item.provinsi.nama
+  }
+  regionCodes.kecamatan = null
+  regionCodes.kelurahan = null
+  selectedRegions.district = null
+  selectedRegions.village = null
+  form.kecamatan = ''
+  form.kelurahan = ''
+}
+
+function onSelectKecamatan(item) {
+  selectedRegions.district = item
+  form.kecamatan = item?.nama ?? ''
+  if (item?.kabupaten) {
+    if (!form.kabupaten) {
+      regionCodes.kabupaten = item.kabupaten.kode
+      selectedRegions.city = item.kabupaten
+      form.kabupaten = item.kabupaten.nama
+    }
+    if (item.kabupaten.provinsi && !form.provinsi) {
+      regionCodes.provinsi = item.kabupaten.provinsi.kode
+      selectedRegions.province = item.kabupaten.provinsi
+      form.provinsi = item.kabupaten.provinsi.nama
+    }
+  }
+  regionCodes.kelurahan = null
+  selectedRegions.village = null
+  form.kelurahan = ''
+}
+
+function onSelectKelurahan(item) {
+  selectedRegions.village = item
+  form.kelurahan = item?.nama ?? ''
+  if (item?.kecamatan) {
+    if (!form.kecamatan) {
+      regionCodes.kecamatan = item.kecamatan.kode
+      selectedRegions.district = item.kecamatan
+      form.kecamatan = item.kecamatan.nama
+    }
+    if (item.kecamatan.kabupaten && !form.kabupaten) {
+      regionCodes.kabupaten = item.kecamatan.kabupaten.kode
+      selectedRegions.city = item.kecamatan.kabupaten
+      form.kabupaten = item.kecamatan.kabupaten.nama
+    }
+    if (item.kecamatan.kabupaten?.provinsi && !form.provinsi) {
+      regionCodes.provinsi = item.kecamatan.kabupaten.provinsi.kode
+      selectedRegions.province = item.kecamatan.kabupaten.provinsi
+      form.provinsi = item.kecamatan.kabupaten.provinsi.nama
+    }
+  }
+}
+
+async function resolveRegionByName(level, name, parentParams = {}) {
+  const cleanName = String(name ?? '').trim()
+  if (!cleanName) return null
+  try {
+    const items = await regionStore.fetchRegion(level, { ...parentParams, search: cleanName })
+    const exact = items.find((item) => item.nama.toLowerCase() === cleanName.toLowerCase())
+    return exact ?? items[0] ?? { kode: cleanName, nama: cleanName }
+  } catch {
+    return { kode: cleanName, nama: cleanName }
+  }
+}
+
+async function syncRegionsFromForm() {
+  resetRegionSelection()
+  const province = await resolveRegionByName('provinsi', form.provinsi)
+  if (province) {
+    selectedRegions.province = province
+    regionCodes.provinsi = province.kode
+  }
+
+  const city = await resolveRegionByName(
+    'kabupaten',
+    form.kabupaten,
+    province?.kode && province.kode !== form.provinsi ? { provinsi_kode: province.kode } : {},
+  )
+  if (city) {
+    selectedRegions.city = city
+    regionCodes.kabupaten = city.kode
+  }
+
+  const district = await resolveRegionByName(
+    'kecamatan',
+    form.kecamatan,
+    city?.kode && city.kode !== form.kabupaten ? { kabupaten_kode: city.kode } : {},
+  )
+  if (district) {
+    selectedRegions.district = district
+    regionCodes.kecamatan = district.kode
+  }
+
+  const village = await resolveRegionByName(
+    'kelurahan',
+    form.kelurahan,
+    district?.kode && district.kode !== form.kecamatan ? { kecamatan_kode: district.kode } : {},
+  )
+  if (village) {
+    selectedRegions.village = village
+    regionCodes.kelurahan = village.kode
+  }
 }
 
 function switchToErrorTab(errors) {
@@ -707,6 +904,7 @@ async function initModal() {
 
   if (!props.pegawaiId) {
     Object.assign(form, initialFormState())
+    resetRegionSelection()
     hasExistingPhoto.value = false
     return
   }
