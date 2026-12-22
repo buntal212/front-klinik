@@ -33,7 +33,7 @@
       </q-banner>
 
       <!-- FORM TAMBAH / EDIT ORDER -->
-      <q-form v-if="!readonly" @submit.prevent="onSave">
+      <q-form v-if="!readonly" novalidate @submit.prevent="onSave">
         <q-card-section>
           <div class="row items-center justify-between q-mb-sm">
             <div class="text-subtitle2 text-weight-bold">

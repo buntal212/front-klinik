@@ -1,5 +1,5 @@
 <template>
-  <q-form @submit.prevent="onSave">
+  <q-form novalidate @submit.prevent="onSave">
     <q-card flat bordered class="unik-card">
       <q-card-section class="row items-center justify-between">
         <div class="row items-center q-gutter-sm">

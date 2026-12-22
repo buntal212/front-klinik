@@ -335,7 +335,14 @@ const visitMethodOptions = [
 ]
 const religionOptions = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Lainnya']
 
-const emptyIdentity = () => ({ nik: '', name: '', gender: '', birth_place: '', birth_date: '' })
+const emptyIdentity = () => ({
+  nik: '',
+  ihs_number: '',
+  name: '',
+  gender: '',
+  birth_place: '',
+  birth_date: '',
+})
 const emptyDemographics = () => ({
   marital_status: null,
   phone: '',
@@ -541,6 +548,7 @@ async function selectPatient(patient) {
     updateMaster.value = false
     Object.assign(identity, {
       nik: saved.nik ?? '',
+      ihs_number: saved.ihs_number ?? '',
       name: detail.name ?? '',
       gender: detail.gender ?? '',
       birth_place: detail.birth_place ?? '',

@@ -1,5 +1,5 @@
 <template>
-  <q-form @submit.prevent="onSave">
+  <q-form novalidate @submit.prevent="onSave">
     <q-card flat bordered class="unik-card">
       <q-card-section class="row items-center justify-between">
         <div class="row items-center q-gutter-sm">
@@ -92,11 +92,11 @@
               label="Lama Sakit (hari)"
               hint="Opsional (BPJS PCare)"
               type="number"
-              min="0"
-              max="36500"
               outlined
               dense
+              hide-bottom-space
               :readonly="readonly"
+              :rules="[rangeRule(0, 36500)]"
             />
           </div>
         </div>
@@ -204,11 +204,11 @@
               v-model.number="form.vital_signs.systolic"
               label="Sistol (mmHg)"
               type="number"
-              min="40"
-              max="300"
               outlined
               dense
+              hide-bottom-space
               :readonly="readonly"
+              :rules="[rangeRule(40, 300)]"
             />
           </div>
           <div class="col-6 col-sm-4 col-md-3">
@@ -216,11 +216,11 @@
               v-model.number="form.vital_signs.diastolic"
               label="Diastol (mmHg)"
               type="number"
-              min="20"
-              max="200"
               outlined
               dense
+              hide-bottom-space
               :readonly="readonly"
+              :rules="[rangeRule(20, 200)]"
             />
           </div>
           <div class="col-6 col-sm-4 col-md-3">
@@ -228,11 +228,11 @@
               v-model.number="form.vital_signs.heart_rate"
               label="Nadi (x/mnt)"
               type="number"
-              min="20"
-              max="250"
               outlined
               dense
+              hide-bottom-space
               :readonly="readonly"
+              :rules="[rangeRule(20, 250)]"
             />
           </div>
           <div class="col-6 col-sm-4 col-md-3">
@@ -240,11 +240,11 @@
               v-model.number="form.vital_signs.respiratory_rate"
               label="Pernapasan / RR (x/mnt)"
               type="number"
-              min="5"
-              max="80"
               outlined
               dense
+              hide-bottom-space
               :readonly="readonly"
+              :rules="[rangeRule(5, 80)]"
             />
           </div>
           <div class="col-6 col-sm-4 col-md-3">
@@ -253,11 +253,11 @@
               label="Suhu (°C)"
               type="number"
               step="0.1"
-              min="30"
-              max="45"
               outlined
               dense
+              hide-bottom-space
               :readonly="readonly"
+              :rules="[rangeRule(30, 45)]"
             />
           </div>
           <div class="col-6 col-sm-4 col-md-3">
@@ -265,11 +265,11 @@
               v-model.number="form.vital_signs.spo2"
               label="SpO2 (%)"
               type="number"
-              min="50"
-              max="100"
               outlined
               dense
+              hide-bottom-space
               :readonly="readonly"
+              :rules="[rangeRule(50, 100)]"
             />
           </div>
           <div class="col-6 col-sm-4 col-md-3">
@@ -278,11 +278,11 @@
               label="Berat Badan (kg)"
               type="number"
               step="0.1"
-              min="1"
-              max="500"
               outlined
               dense
+              hide-bottom-space
               :readonly="readonly"
+              :rules="[rangeRule(1, 500)]"
             />
           </div>
           <div class="col-6 col-sm-4 col-md-3">
@@ -291,11 +291,11 @@
               label="Tinggi Badan (cm)"
               type="number"
               step="0.1"
-              min="30"
-              max="250"
               outlined
               dense
+              hide-bottom-space
               :readonly="readonly"
+              :rules="[rangeRule(30, 250)]"
             />
           </div>
           <div class="col-6 col-sm-4 col-md-3">
@@ -305,11 +305,11 @@
               hint="Opsional (BPJS PCare)"
               type="number"
               step="0.1"
-              min="20"
-              max="250"
               outlined
               dense
+              hide-bottom-space
               :readonly="readonly"
+              :rules="[rangeRule(20, 250)]"
             />
           </div>
           <div class="col-6 col-sm-4 col-md-3">
@@ -377,6 +377,17 @@ const props = defineProps({
 })
 
 const pelayanan = usePelayananStore()
+
+function rangeRule(min, max) {
+  return (val) => {
+    if (val === '' || val === null || val === undefined) return true
+    const num = Number(val)
+    if (Number.isNaN(num)) return 'Harus berupa angka.'
+    if (num < min) return `Nilai minimal ${min}.`
+    if (max !== undefined && num > max) return `Nilai maksimal ${max}.`
+    return true
+  }
+}
 
 const kategoriAlergiOptions = [
   { label: 'Obat', value: 'medication' },

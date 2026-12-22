@@ -106,11 +106,18 @@
               :model-value="rx.durasi_hari"
               label="Durasi (hari)"
               type="number"
-              min="1"
-              max="365"
               outlined
               dense
+              hide-bottom-space
               :readonly="readonly"
+              :rules="[
+                (val) =>
+                  val === '' ||
+                  val === null ||
+                  val === undefined ||
+                  (Number(val) >= 1 && Number(val) <= 365) ||
+                  'Durasi harus antara 1 sampai 365 hari.',
+              ]"
               @update:model-value="
                 updatePrescription(index, 'durasi_hari', $event ? Number($event) : null)
               "
@@ -121,11 +128,11 @@
               :model-value="rx.jumlah"
               label="Jumlah *"
               type="number"
-              min="1"
               outlined
               dense
+              hide-bottom-space
               :readonly="readonly"
-              :rules="[(val) => Number(val) >= 1 || 'Min 1']"
+              :rules="[(val) => Number(val) >= 1 || 'Minimal 1']"
               @update:model-value="updatePrescription(index, 'jumlah', Number($event || 1))"
             />
           </div>
@@ -134,10 +141,11 @@
               :model-value="rx.harga"
               label="Harga (Rp)"
               type="number"
-              min="0"
               outlined
               dense
+              hide-bottom-space
               :readonly="readonly"
+              :rules="[(val) => Number(val) >= 0 || 'Harga minimal 0']"
               @update:model-value="updatePrescription(index, 'harga', Number($event || 0))"
             />
           </div>

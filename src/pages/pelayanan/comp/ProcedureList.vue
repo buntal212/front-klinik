@@ -86,12 +86,12 @@
             <q-input
               :model-value="proc.jumlah"
               type="number"
-              min="1"
               label="Qty *"
               outlined
               dense
+              hide-bottom-space
               :readonly="readonly"
-              :rules="[(val) => Number(val) >= 1 || 'Min 1']"
+              :rules="[(val) => Number(val) >= 1 || 'Minimal 1']"
               @update:model-value="updateProcedure(index, 'jumlah', Number($event || 1))"
             />
           </div>
@@ -99,11 +99,12 @@
             <q-input
               :model-value="proc.harga"
               type="number"
-              min="0"
               label="Harga (Rp)"
               outlined
               dense
+              hide-bottom-space
               :readonly="readonly"
+              :rules="[(val) => Number(val) >= 0 || 'Harga minimal 0']"
               @update:model-value="updateProcedure(index, 'harga', Number($event || 0))"
             />
           </div>

@@ -677,8 +677,13 @@ async function submitForm(continueToDocuments = false) {
 
     emit('saved', saved)
 
+    const tabOrder = ['identitas', 'kontak', 'kepegawaian', 'dokumen']
+    const nextIndex = tabOrder.indexOf(activeTab.value) + 1
+
     if (continueToDocuments) {
       activeTab.value = 'dokumen'
+    } else if (nextIndex > 0 && nextIndex < tabOrder.length) {
+      activeTab.value = tabOrder[nextIndex]
     } else {
       emit('update:modelValue', false)
     }
